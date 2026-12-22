@@ -1,9 +1,10 @@
 #!/bin/sh
 # Starts the avatar over another app's window on a headless Wayland desktop and
 # checks transparency, click-through and staying on top.
-# Usage: dev/run.sh dev/desktop_test.sh [OUTPUT_SCALE]
+# Usage: dev/run.sh dev/desktop_test.sh [OUTPUT_SCALE] [EXPORTED_PROGRAM]
 set -eu
 scale=${1:-1}
+avatar_command=${2:-godot --path /work}
 output=/work/build/desktop-test-$scale
 mkdir -p "$output"
 export XDG_RUNTIME_DIR=/tmp/runtime HOME=/tmp/home
@@ -13,10 +14,10 @@ export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
 protocol=/work/dev/wlr-virtual-pointer-unstable-v1.xml
 wayland-scanner client-header "$protocol" /tmp/wlr-virtual-pointer-unstable-v1-client-protocol.h
 wayland-scanner private-code "$protocol" /tmp/virtual-pointer.c
-cc -I/tmp -o /tmp/vpointer dev/vpointer.c /tmp/virtual-pointer.c -lwayland-client
+clang -I/tmp -o /tmp/vpointer dev/vpointer.c /tmp/virtual-pointer.c -lwayland-client
 
 cat > /tmp/sway.conf <<CONFIG
-output HEADLESS-1 resolution 1200x900 scale $scale
+output HEADLESS-1 resolution $(python3 -c "print(f'{int(1200 * $scale)}x{int(900 * $scale)}')") scale $scale
 default_border none
 focus_on_window_activation none
 for_window [app_id="^Avatar$"] floating enable, sticky enable, move position 100 60
@@ -43,14 +44,18 @@ godot --path /work/tests/backdrop >"$output/backdrop.log" 2>&1 &
 backdrop=$!
 wait_for "the backdrop window" window_is_open Backdrop
 # Mesa's driver shows transparent windows but crashes on Forward+.
-VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json) \
-	godot --path /work --verbose --rendering-method mobile >"$output/avatar.log" 2>&1 &
+VK_DRIVER_FILES=${MESA_DRIVER:-$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)} \
+	$avatar_command --verbose --rendering-method mobile >"$output/avatar.log" 2>&1 &
 avatar=$!
 wait_for "the avatar window" window_is_open Avatar
-wait_for "the click area" grep -q "click area" "$output/avatar.log"
+click_area_is_set() {
+	startup_picture=$((${startup_picture:-0} + 1))
+	grim "$output/startup-$startup_picture.png"
+	grep -q "click area" "$output/avatar.log"
+}
+rm -f "$output"/startup-*.png
+wait_for "the click area" click_area_is_set
 sleep 2
-grim "$output/screen.png"
-swaymsg -t get_tree > "$output/tree.json"
 python3 -I dev/desktop_check.py "$output" && status=0 || status=1
 kill -0 "$avatar" && kill -0 "$backdrop" && echo "ok    both apps are still running" || status=1
 exit "$status"
