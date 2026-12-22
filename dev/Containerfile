@@ -26,13 +26,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends chromium \
 # that Debian ships (godotengine/godot#125570), and the avatar has no borders.
 FROM docker.io/library/debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates fontconfig fonts-dejavu-core gcc grim libc6-dev \
+      ca-certificates clang fontconfig fonts-dejavu-core grim libc6-dev \
       libdbus-1-3 libegl1 libgl1 libvulkan1 libwayland-client0 \
-      libwayland-cursor0 libwayland-dev libwayland-egl1 libxkbcommon0 \
+      libwayland-cursor0 libwayland-dev libwayland-egl1 libxkbcommon0 lld llvm \
       python3-pil mesa-vulkan-drivers sway vulkan-tools wayland-protocols wtype \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=vulkan-driver /driver /usr/local/lib/swiftshader
 ENV VK_DRIVER_FILES=/usr/local/lib/swiftshader/icd.json
 COPY --from=templates /godot/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
-COPY --from=templates /templates /usr/local/share/godot-templates
+COPY --from=templates /templates /root/.local/share/godot/export_templates/4.8.stable
 WORKDIR /work
