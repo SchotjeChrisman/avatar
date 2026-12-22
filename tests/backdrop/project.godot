@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+
+config/name="Backdrop"
+config/features=PackedStringArray("4.8", "Mobile")
+run/main_scene="res://backdrop.tscn"
+
+[display]
+
+display_server/driver.linuxbsd="wayland"
+
+[rendering]
+
+renderer/rendering_method="mobile"
