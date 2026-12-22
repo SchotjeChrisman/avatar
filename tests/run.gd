@@ -2,7 +2,10 @@ extends SceneTree
 ## Runs every test_* method of the suites below and exits with 1 on a failure.
 ## Usage: godot --headless --script res://tests/run.gd
 
-const SUITES: Array[String] = ["res://tests/test_silhouette.gd"]
+const SUITES: Array[String] = [
+	"res://tests/test_click_rows.gd",
+	"res://tests/test_silhouette.gd",
+]
 
 
 func _init() -> void:
