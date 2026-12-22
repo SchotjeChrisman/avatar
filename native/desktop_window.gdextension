@@ -1,0 +1,9 @@
+[configuration]
+
+entry_symbol = "desktop_window_init"
+compatibility_minimum = "4.8"
+
+[libraries]
+
+linux.x86_64 = "bin/libdesktop_window.so"
+macos.arm64 = "bin/libdesktop_window.dylib"

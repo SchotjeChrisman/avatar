@@ -1,0 +1,128 @@
+// Registers the class DesktopWindow with Godot, with the functions of window.h
+// as static methods.
+#include <stddef.h>
+#include "gdextension_interface.h"
+#include "window.h"
+
+#define EXPORT __attribute__((visibility("default")))
+#define MAX_ARGUMENTS 3
+// Godot's own sizes for these types on 64-bit systems.
+typedef struct { void *opaque; } Name;
+typedef struct { void *opaque[2]; } PackedNumbers;
+// From extension_api.json: PackedInt32Array.size().
+#define PACKED_SIZE_HASH 3173160232
+#define PROPERTY_USAGE_DEFAULT 6
+
+static GDExtensionInterfaceGetProcAddress get_function;
+static GDExtensionClassLibraryPtr library;
+static GDExtensionPtrBuiltInMethod packed_size;
+static GDExtensionInterfacePackedInt32ArrayOperatorIndexConst packed_at;
+static GDExtensionTypeFromVariantConstructorFunc int_from_variant, packed_from_variant;
+static GDExtensionPtrDestructor destroy_packed;
+
+static Name name_of(const char *text) {
+	Name name;
+	((GDExtensionInterfaceStringNameNewWithLatin1Chars)get_function("string_name_new_with_latin1_chars"))(&name, text, 1);
+	return name;
+}
+
+static void set_click_area_from_types(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstTypePtr *arguments, GDExtensionTypePtr result) {
+	int64_t number_count = 0;
+	packed_size((GDExtensionTypePtr)arguments[2], NULL, &number_count, 0);
+	const int32_t *numbers = number_count ? packed_at(arguments[2], 0) : NULL;
+	set_click_area((void *)*(const int64_t *)arguments[0], (void *)*(const int64_t *)arguments[1], numbers, number_count / 4);
+}
+
+static void stay_above_everything_from_types(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstTypePtr *arguments, GDExtensionTypePtr result) {
+	stay_above_everything((void *)*(const int64_t *)arguments[0]);
+}
+
+static GDExtensionBool has_argument_count(GDExtensionInt count, GDExtensionInt expected, GDExtensionCallError *error) {
+	if (count == expected)
+		return 1;
+	error->error = count < expected ? GDEXTENSION_CALL_ERROR_TOO_FEW_ARGUMENTS : GDEXTENSION_CALL_ERROR_TOO_MANY_ARGUMENTS;
+	error->expected = (int32_t)expected;
+	return 0;
+}
+
+static void set_click_area_from_variants(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstVariantPtr *arguments, GDExtensionInt count, GDExtensionVariantPtr result, GDExtensionCallError *error) {
+	if (!has_argument_count(count, 3, error))
+		return;
+	int64_t display, surface;
+	PackedNumbers numbers;
+	int_from_variant(&display, (GDExtensionVariantPtr)arguments[0]);
+	int_from_variant(&surface, (GDExtensionVariantPtr)arguments[1]);
+	packed_from_variant(&numbers, (GDExtensionVariantPtr)arguments[2]);
+	const GDExtensionConstTypePtr typed[] = {&display, &surface, &numbers};
+	set_click_area_from_types(data, instance, typed, NULL);
+	destroy_packed(&numbers);
+}
+
+static void stay_above_everything_from_variants(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstVariantPtr *arguments, GDExtensionInt count, GDExtensionVariantPtr result, GDExtensionCallError *error) {
+	if (!has_argument_count(count, 1, error))
+		return;
+	int64_t window;
+	int_from_variant(&window, (GDExtensionVariantPtr)arguments[0]);
+	stay_above_everything((void *)window);
+}
+
+static void register_method(Name *class_name, const char *name, GDExtensionClassMethodCall from_variants, GDExtensionClassMethodPtrCall from_types, uint32_t argument_count, const char *const *argument_names, const GDExtensionVariantType *argument_types) {
+	Name method_name = name_of(name), no_class = name_of(""), names[MAX_ARGUMENTS];
+	Name no_hint;
+	((GDExtensionInterfaceStringNewWithLatin1Chars)get_function("string_new_with_latin1_chars"))(&no_hint, "");
+	GDExtensionPropertyInfo arguments[MAX_ARGUMENTS];
+	GDExtensionClassMethodArgumentMetadata metadata[MAX_ARGUMENTS];
+	for (uint32_t index = 0; index < argument_count; index++) {
+		names[index] = name_of(argument_names[index]);
+		arguments[index] = (GDExtensionPropertyInfo){argument_types[index], &names[index], &no_class, 0, &no_hint, PROPERTY_USAGE_DEFAULT};
+		metadata[index] = GDEXTENSION_METHOD_ARGUMENT_METADATA_NONE;
+	}
+	GDExtensionClassMethodInfo method = {
+		.name = &method_name,
+		.call_func = from_variants,
+		.ptrcall_func = from_types,
+		.method_flags = GDEXTENSION_METHOD_FLAGS_DEFAULT | GDEXTENSION_METHOD_FLAG_STATIC,
+		.argument_count = argument_count,
+		.arguments_info = arguments,
+		.arguments_metadata = metadata,
+	};
+	((GDExtensionInterfaceClassdbRegisterExtensionClassMethod)get_function("classdb_register_extension_class_method"))(library, class_name, &method);
+}
+
+static void initialize(void *data, GDExtensionInitializationLevel level) {
+	if (level != GDEXTENSION_INITIALIZATION_SCENE)
+		return;
+	Name size = name_of("size");
+	packed_size = ((GDExtensionInterfaceVariantGetPtrBuiltinMethod)get_function("variant_get_ptr_builtin_method"))(GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY, &size, PACKED_SIZE_HASH);
+	packed_at = (GDExtensionInterfacePackedInt32ArrayOperatorIndexConst)get_function("packed_int32_array_operator_index_const");
+	GDExtensionInterfaceGetVariantToTypeConstructor converter = (GDExtensionInterfaceGetVariantToTypeConstructor)get_function("get_variant_to_type_constructor");
+	int_from_variant = converter(GDEXTENSION_VARIANT_TYPE_INT);
+	packed_from_variant = converter(GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY);
+	destroy_packed = ((GDExtensionInterfaceVariantGetPtrDestructor)get_function("variant_get_ptr_destructor"))(GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY);
+
+	Name class_name = name_of("DesktopWindow"), parent_name = name_of("Object");
+	GDExtensionClassCreationInfo4 class_info = {.is_abstract = 1, .is_exposed = 1};
+	((GDExtensionInterfaceClassdbRegisterExtensionClass4)get_function("classdb_register_extension_class4"))(library, &class_name, &parent_name, &class_info);
+
+	register_method(&class_name, "set_click_area", set_click_area_from_variants, set_click_area_from_types, 3,
+			(const char *const[]){"display", "surface", "rectangles"},
+			(const GDExtensionVariantType[]){GDEXTENSION_VARIANT_TYPE_INT, GDEXTENSION_VARIANT_TYPE_INT, GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY});
+	register_method(&class_name, "stay_above_everything", stay_above_everything_from_variants, stay_above_everything_from_types, 1,
+			(const char *const[]){"window"}, (const GDExtensionVariantType[]){GDEXTENSION_VARIANT_TYPE_INT});
+}
+
+static void deinitialize(void *data, GDExtensionInitializationLevel level) {
+	if (level != GDEXTENSION_INITIALIZATION_SCENE)
+		return;
+	Name class_name = name_of("DesktopWindow");
+	((GDExtensionInterfaceClassdbUnregisterExtensionClass)get_function("classdb_unregister_extension_class"))(library, &class_name);
+}
+
+EXPORT GDExtensionBool desktop_window_init(GDExtensionInterfaceGetProcAddress get_proc_address, GDExtensionClassLibraryPtr class_library, GDExtensionInitialization *initialization) {
+	get_function = get_proc_address;
+	library = class_library;
+	initialization->minimum_initialization_level = GDEXTENSION_INITIALIZATION_SCENE;
+	initialization->initialize = initialize;
+	initialization->deinitialize = deinitialize;
+	return 1;
+}

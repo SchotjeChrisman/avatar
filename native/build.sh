@@ -1,0 +1,24 @@
+#!/bin/sh
+# Builds the add-on for Linux and for Macs with Apple silicon, or only for the
+# platforms named in AVATAR_PLATFORMS.
+# Runs inside the avatar-dev container: dev/run.sh native/build.sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p bin
+headers=$(mktemp -d)
+(cd "$headers" && godot --headless --dump-gdextension-interface >/dev/null 2>&1)
+flags="-I$headers -O2 -Wall -Werror -fPIC -fvisibility=hidden -shared"
+
+for platform in ${AVATAR_PLATFORMS:-linux macos}; do
+	case $platform in
+	linux)
+		${CC:-clang} $flags -o bin/libdesktop_window.so extension.c wayland_window.c -lwayland-client
+		;;
+	macos)
+		# apple/ names the few system symbols used, in place of Apple's SDK.
+		clang $flags --target=arm64-apple-macos11 -ffreestanding -fuse-ld=lld -nostdlib \
+			-Lapple -lSystem -lobjc -Wl,-install_name,@rpath/libdesktop_window.dylib \
+			-o bin/libdesktop_window.dylib extension.c macos_window.c
+		;;
+	esac
+done
