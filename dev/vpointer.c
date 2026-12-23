@@ -1,6 +1,6 @@
 // Injects pointer input into a wlroots compositor through wlr-virtual-pointer, because the
 // headless seat has no pointer device.
-// Usage: vpointer <WIDTHxHEIGHT> [move X Y | click | middleclick | rightclick | scroll CLICKS | wait MS]...
+// Usage: vpointer <WIDTHxHEIGHT> [move X Y | click | press | release | middleclick | rightclick | scroll CLICKS | wait MS]...
 // WIDTHxHEIGHT is the output size in device pixels, so X Y are the pixels of a grim screenshot.
 // The clicks and the wheel act where the pointer was last moved to. Positive CLICKS scroll down,
 // as a wheel turned towards the user does.
@@ -36,7 +36,7 @@ static uint32_t button_of(const char *command) {
 int main(int argc, char **argv) {
     uint32_t width, height, button, time = 0;
     if (argc < 2 || sscanf(argv[1], "%ux%u", &width, &height) != 2) {
-        fprintf(stderr, "usage: vpointer <WIDTHxHEIGHT> [move X Y | click | middleclick | rightclick | scroll CLICKS | wait MS]...\n");
+        fprintf(stderr, "usage: vpointer <WIDTHxHEIGHT> [move X Y | click | press | release | middleclick | rightclick | scroll CLICKS | wait MS]...\n");
         return 2;
     }
     struct wl_display *display = wl_display_connect(NULL);
@@ -63,6 +63,10 @@ int main(int argc, char **argv) {
             wl_display_roundtrip(display);
             usleep(50 * 1000);
             zwlr_virtual_pointer_v1_button(pointer, time + 50, button, WL_POINTER_BUTTON_STATE_RELEASED);
+        } else if (strcmp(argv[i], "press") == 0) {
+            zwlr_virtual_pointer_v1_button(pointer, time, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);
+        } else if (strcmp(argv[i], "release") == 0) {
+            zwlr_virtual_pointer_v1_button(pointer, time, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
         } else if (strcmp(argv[i], "scroll") == 0 && i + 1 < argc) {
             int clicks = atoi(argv[++i]);
             zwlr_virtual_pointer_v1_axis_source(pointer, WL_POINTER_AXIS_SOURCE_WHEEL);

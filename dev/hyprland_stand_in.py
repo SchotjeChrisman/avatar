@@ -1,0 +1,62 @@
+"""Plays Hyprland's request socket for checks on another desktop."""
+
+import json
+import os
+import re
+import socketserver
+import threading
+from pathlib import Path
+
+INSTANCE = "stand-in"
+ORDER = re.compile(r'dispatch hl\.dsp\.window\.(move|resize)\(\{ x = (-?\d+), y = (-?\d+), window = "pid:(\d+)" \}\)')
+
+
+class HyprlandStandIn:
+    environment = {"HYPRLAND_INSTANCE_SIGNATURE": INSTANCE}
+
+    def __init__(self):
+        self.cursor = [1100, 400]
+        self.corner = [100, 0]
+        self.size = [500, 720]
+        self.other_window_fullscreen = 0
+        self.heard = set()
+        self.orders = []
+        self.avatar_pid = 0
+        folder = Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr" / INSTANCE
+        folder.mkdir(parents=True, exist_ok=True)
+        stand_in = self
+
+        class Handler(socketserver.BaseRequestHandler):
+            def handle(self):
+                answer = stand_in.answer(self.request.recv(1024).decode())
+                try:
+                    self.request.sendall(answer.encode())
+                except BrokenPipeError:
+                    pass  # The avatar gave up on a slow answer, or was closed.
+
+        socketserver.ThreadingUnixStreamServer.request_queue_size = 64
+        self.server = socketserver.ThreadingUnixStreamServer(str(folder / ".socket.sock"), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def answer(self, request):
+        order = ORDER.fullmatch(request)
+        if order:
+            action, x, y, pid = order[1], int(order[2]), int(order[3]), int(order[4])
+            self.orders.append((action, x, y))
+            if pid != self.avatar_pid:
+                return "no such window"
+            setattr(self, "corner" if action == "move" else "size", [x, y])
+            return "ok"
+        self.heard.add(request)
+        workspace = {"id": 1, "name": "1"}
+        return {
+            "cursorpos": f"{self.cursor[0]}, {self.cursor[1]}",
+            "j/monitors": json.dumps([{"id": 0, "x": 0, "y": 0, "width": 1920, "height": 1200, "scale": 1.0, "transform": 0, "activeWorkspace": workspace}]),
+            "j/clients": json.dumps([
+                {"at": self.corner, "size": self.size, "pid": self.avatar_pid, "monitor": 0, "workspace": workspace, "fullscreen": 0},
+                {"at": [0, 0], "size": [1920, 1200], "pid": 1, "monitor": 0, "workspace": workspace, "fullscreen": self.other_window_fullscreen},
+            ]),
+        }.get(request, "unknown request")
+
+    def stop(self):
+        self.server.shutdown()

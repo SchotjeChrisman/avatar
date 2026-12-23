@@ -10,8 +10,8 @@ from PIL import Image
 
 BACKDROP_COLOR = (33, 115, 140)
 COLOR_TOLERANCE = 6
-AVATAR_SIZE = (420, 520)
-CLICK_COLUMNS, CLICK_ROWS = 9, 11
+AVATAR_SIZE = (500, 720)
+CLICK_COLUMNS, CLICK_ROWS = 9, 15
 # The click area is fitted in steps of 4 logical pixels, so places this close to
 # the tiger's edge may go either way.
 EDGE_MARGIN = 6
