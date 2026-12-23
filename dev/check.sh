@@ -3,11 +3,10 @@
 # Runs inside the avatar-dev container: dev/run.sh dev/check.sh
 set -eu
 dev/import.sh
+
 status=0
-for script in $(find . -name '*.gd' -not -path './.godot/*' -not -path './build/*' -not -path './tests/backdrop/*'); do
-	log=$(godot --headless --check-only --script "res://${script#./}" 2>&1) || { echo "$log"; status=1; }
-	if echo "$log" | grep -E 'SCRIPT ERROR|Parse Error'; then status=1; fi
-done
-[ "$status" -eq 0 ] && echo "scripts: all type-checked"
-godot --headless --script res://tests/run.gd || status=1
+find . -name '*.gd' -not -path './.godot/*' -not -path './build/*' -not -path './tests/backdrop/*' -print0 |
+	xargs -0 -n 1 -P 4 dev/type_check.sh && echo "scripts: all type-checked" || status=1
+# A suite that does not compile would leave the runner waiting forever.
+timeout 60 godot --headless --script res://tests/run.gd || status=1
 exit "$status"

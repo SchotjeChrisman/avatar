@@ -8,18 +8,26 @@ const SUITES: Array[String] = [
 ]
 
 
-func _init() -> void:
+func _initialize() -> void:
+	# Only then are nodes in the tree, and do controls know their size.
+	await process_frame
 	var failures := 0
 	var passed := 0
 	for path in SUITES:
 		var script := load(path) as GDScript
+		if not script.can_instantiate():
+			failures += 1
+			printerr("FAIL %s does not compile" % path)
+			continue
 		var suite: TestSuite = script.new()
 		for method: Dictionary in script.get_script_method_list():
 			var test_name: String = method["name"]
 			if not test_name.begins_with("test_"):
 				continue
-			suite.failures.clear()
+			suite.start()
 			suite.call(test_name)
+			if suite.check_count == 0:
+				suite.failures.append("stopped before it checked anything")
 			if suite.failures.is_empty():
 				passed += 1
 				continue
