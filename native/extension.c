@@ -1,5 +1,6 @@
 // Registers the class DesktopWindow with Godot, with the functions of window.h
 // as static methods.
+#include <stdbool.h>
 #include <stddef.h>
 #include "gdextension_interface.h"
 #include "window.h"
@@ -18,6 +19,7 @@ static GDExtensionClassLibraryPtr library;
 static GDExtensionPtrBuiltInMethod packed_size;
 static GDExtensionInterfacePackedInt32ArrayOperatorIndexConst packed_at;
 static GDExtensionTypeFromVariantConstructorFunc int_from_variant, packed_from_variant;
+static GDExtensionVariantFromTypeConstructorFunc variant_from_int;
 static GDExtensionPtrDestructor destroy_packed;
 
 static Name name_of(const char *text) {
@@ -33,8 +35,44 @@ static void set_click_area_from_types(void *data, GDExtensionClassInstancePtr in
 	set_click_area((void *)*(const int64_t *)arguments[0], (void *)*(const int64_t *)arguments[1], numbers, number_count / 4);
 }
 
-static void stay_above_everything_from_types(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstTypePtr *arguments, GDExtensionTypePtr result) {
-	stay_above_everything((void *)*(const int64_t *)arguments[0]);
+// A function of window.h that takes and returns only whole numbers.
+typedef struct {
+	const char *name;
+	int64_t (*call)(const int64_t *arguments);
+	uint32_t argument_count;
+	const char *argument_names[MAX_ARGUMENTS];
+} NumberMethod;
+
+static int64_t call_stay_above_everything(const int64_t *arguments) {
+	stay_above_everything((void *)arguments[0]);
+	return 0;
+}
+
+static int64_t call_is_left_alone(const int64_t *arguments) {
+	return is_left_alone((void *)arguments[0], arguments[1]);
+}
+
+static int64_t call_is_fullscreen_app_in_front(const int64_t *arguments) {
+	return is_fullscreen_app_in_front();
+}
+
+static int64_t call_hide_key_presses(const int64_t *arguments) {
+	return hide_key_presses();
+}
+
+static const NumberMethod number_methods[] = {
+	{"stay_above_everything", call_stay_above_everything, 1, {"window"}},
+	{"is_fullscreen_app_in_front", call_is_fullscreen_app_in_front, 0, {}},
+	{"hide_key_presses", call_hide_key_presses, 0, {}},
+	{"is_left_alone", call_is_left_alone, 2, {"display", "seconds"}},
+};
+
+static void call_number_method_from_types(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstTypePtr *arguments, GDExtensionTypePtr result) {
+	const NumberMethod *method = data;
+	int64_t numbers[MAX_ARGUMENTS];
+	for (uint32_t index = 0; index < method->argument_count; index++)
+		numbers[index] = *(const int64_t *)arguments[index];
+	*(int64_t *)result = method->call(numbers);
 }
 
 static GDExtensionBool has_argument_count(GDExtensionInt count, GDExtensionInt expected, GDExtensionCallError *error) {
@@ -58,15 +96,18 @@ static void set_click_area_from_variants(void *data, GDExtensionClassInstancePtr
 	destroy_packed(&numbers);
 }
 
-static void stay_above_everything_from_variants(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstVariantPtr *arguments, GDExtensionInt count, GDExtensionVariantPtr result, GDExtensionCallError *error) {
-	if (!has_argument_count(count, 1, error))
+static void call_number_method_from_variants(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstVariantPtr *arguments, GDExtensionInt count, GDExtensionVariantPtr result, GDExtensionCallError *error) {
+	const NumberMethod *method = data;
+	if (!has_argument_count(count, method->argument_count, error))
 		return;
-	int64_t window;
-	int_from_variant(&window, (GDExtensionVariantPtr)arguments[0]);
-	stay_above_everything((void *)window);
+	int64_t numbers[MAX_ARGUMENTS];
+	for (uint32_t index = 0; index < method->argument_count; index++)
+		int_from_variant(&numbers[index], (GDExtensionVariantPtr)arguments[index]);
+	int64_t returned = method->call(numbers);
+	variant_from_int(result, &returned);
 }
 
-static void register_method(Name *class_name, const char *name, GDExtensionClassMethodCall from_variants, GDExtensionClassMethodPtrCall from_types, uint32_t argument_count, const char *const *argument_names, const GDExtensionVariantType *argument_types) {
+static void register_method(Name *class_name, const char *name, void *data, bool returns_number, GDExtensionClassMethodCall from_variants, GDExtensionClassMethodPtrCall from_types, uint32_t argument_count, const char *const *argument_names, const GDExtensionVariantType *argument_types) {
 	Name method_name = name_of(name), no_class = name_of(""), names[MAX_ARGUMENTS];
 	Name no_hint;
 	((GDExtensionInterfaceStringNewWithLatin1Chars)get_function("string_new_with_latin1_chars"))(&no_hint, "");
@@ -77,7 +118,12 @@ static void register_method(Name *class_name, const char *name, GDExtensionClass
 		arguments[index] = (GDExtensionPropertyInfo){argument_types[index], &names[index], &no_class, 0, &no_hint, PROPERTY_USAGE_DEFAULT};
 		metadata[index] = GDEXTENSION_METHOD_ARGUMENT_METADATA_NONE;
 	}
+	GDExtensionPropertyInfo number = {GDEXTENSION_VARIANT_TYPE_INT, &no_class, &no_class, 0, &no_hint, PROPERTY_USAGE_DEFAULT};
 	GDExtensionClassMethodInfo method = {
+		.method_userdata = data,
+		.has_return_value = returns_number,
+		.return_value_info = returns_number ? &number : NULL,
+		.return_value_metadata = GDEXTENSION_METHOD_ARGUMENT_METADATA_NONE,
 		.name = &method_name,
 		.call_func = from_variants,
 		.ptrcall_func = from_types,
@@ -96,6 +142,7 @@ static void initialize(void *data, GDExtensionInitializationLevel level) {
 	packed_size = ((GDExtensionInterfaceVariantGetPtrBuiltinMethod)get_function("variant_get_ptr_builtin_method"))(GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY, &size, PACKED_SIZE_HASH);
 	packed_at = (GDExtensionInterfacePackedInt32ArrayOperatorIndexConst)get_function("packed_int32_array_operator_index_const");
 	GDExtensionInterfaceGetVariantToTypeConstructor converter = (GDExtensionInterfaceGetVariantToTypeConstructor)get_function("get_variant_to_type_constructor");
+	variant_from_int = ((GDExtensionInterfaceGetVariantFromTypeConstructor)get_function("get_variant_from_type_constructor"))(GDEXTENSION_VARIANT_TYPE_INT);
 	int_from_variant = converter(GDEXTENSION_VARIANT_TYPE_INT);
 	packed_from_variant = converter(GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY);
 	destroy_packed = ((GDExtensionInterfaceVariantGetPtrDestructor)get_function("variant_get_ptr_destructor"))(GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY);
@@ -104,11 +151,15 @@ static void initialize(void *data, GDExtensionInitializationLevel level) {
 	GDExtensionClassCreationInfo4 class_info = {.is_abstract = 1, .is_exposed = 1};
 	((GDExtensionInterfaceClassdbRegisterExtensionClass4)get_function("classdb_register_extension_class4"))(library, &class_name, &parent_name, &class_info);
 
-	register_method(&class_name, "set_click_area", set_click_area_from_variants, set_click_area_from_types, 3,
+	register_method(&class_name, "set_click_area", NULL, false, set_click_area_from_variants, set_click_area_from_types, 3,
 			(const char *const[]){"display", "surface", "rectangles"},
 			(const GDExtensionVariantType[]){GDEXTENSION_VARIANT_TYPE_INT, GDEXTENSION_VARIANT_TYPE_INT, GDEXTENSION_VARIANT_TYPE_PACKED_INT32_ARRAY});
-	register_method(&class_name, "stay_above_everything", stay_above_everything_from_variants, stay_above_everything_from_types, 1,
-			(const char *const[]){"window"}, (const GDExtensionVariantType[]){GDEXTENSION_VARIANT_TYPE_INT});
+	const GDExtensionVariantType only_numbers[MAX_ARGUMENTS] = {GDEXTENSION_VARIANT_TYPE_INT, GDEXTENSION_VARIANT_TYPE_INT, GDEXTENSION_VARIANT_TYPE_INT};
+	for (size_t index = 0; index < sizeof(number_methods) / sizeof(number_methods[0]); index++) {
+		const NumberMethod *method = &number_methods[index];
+		register_method(&class_name, method->name, (void *)method, true, call_number_method_from_variants, call_number_method_from_types,
+				method->argument_count, method->argument_names, only_numbers);
+	}
 }
 
 static void deinitialize(void *data, GDExtensionInitializationLevel level) {
