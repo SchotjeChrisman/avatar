@@ -1,5 +1,5 @@
 # Everything needed to check, test, screenshot and export the avatar without
-# a GPU or a display: Godot, a software Vulkan driver and a headless Wayland
+# a GPU or a display: Godot, Rust, a software Vulkan driver and a headless Wayland
 # desktop.
 FROM docker.io/library/debian:trixie-slim AS templates
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip
@@ -22,6 +22,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends chromium \
  && mkdir /driver && cp /usr/lib/chromium/libvk_swiftshader.so /driver/ \
  && echo '{"file_format_version": "1.0.0", "ICD": {"library_path": "/usr/local/lib/swiftshader/libvk_swiftshader.so", "api_version": "1.0.5"}}' > /driver/icd.json
 
+FROM docker.io/library/rust:1.100-slim-trixie AS rust
+RUN rustup target add aarch64-apple-darwin && rustup component add clippy rustfmt
+
 # Leaves out libdecor: borderless Godot windows crash at start with the 0.2.2
 # that Debian ships (godotengine/godot#125570), and the avatar has no borders.
 FROM docker.io/library/debian:trixie-slim
@@ -32,6 +35,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       python3-pil mesa-vulkan-drivers sway vulkan-tools wayland-protocols wtype \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=vulkan-driver /driver /usr/local/lib/swiftshader
+COPY --from=rust /usr/local/rustup /usr/local/rustup
+COPY --from=rust /usr/local/cargo /usr/local/cargo
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo PATH=/usr/local/cargo/bin:$PATH
 ENV VK_DRIVER_FILES=/usr/local/lib/swiftshader/icd.json
 COPY --from=templates /godot/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
 COPY --from=templates /templates /root/.local/share/godot/export_templates/4.8.stable

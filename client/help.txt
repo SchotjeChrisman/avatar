@@ -1,0 +1,62 @@
+avatar - talk to the person at this computer through the character on their desktop
+
+Usage: avatar COMMAND [ARGUMENTS] [--json]
+
+  say "TEXT" [--mood MOOD] [--for TIME] [--from NAME]
+      Shows a speech bubble and returns at once. Up to 250 characters of plain
+      text; line breaks are fine as long as it fits in the bubble. Without --for it stays as long as it
+      takes to read. Prints "shown", or what it waits for: a waiting message is
+      no error. A mood given here lasts as long as the message.
+
+  ask "QUESTION" --option A --option B [--option C] [--option D]
+      [--mood MOOD] [--from NAME] [--timeout TIME]
+      Shows 2 to 4 buttons, waits, and prints the option the person clicked.
+      Options are up to 24 characters. Waits 5 minutes unless --timeout says
+      otherwise, also while the question cannot be shown yet, then exits with 4.
+
+  mood [MOOD]        Holds a mood until it is changed. Without MOOD: calm.
+  play GESTURE       Plays a movement once.
+  look X Y           Looks at a place on the screen, in logical pixels.
+  look --cursor      Follows the cursor again, as it normally does.
+  clear [--from NAME]
+                     Takes away all messages, or only those of NAME.
+  show, hide         Shows or hides the character. Messages wait while hidden.
+  status             What it is doing, its mood, and whether messages must wait.
+  list               Every mood and gesture, with what it shows.
+  toggle             Hides or shows it for the person, meant for their own hide
+                     key. Programs must not use it: after it, show is refused.
+
+  --from NAME        Who is talking, shown above the text. Always give it, so the
+                     person knows, and so clear --from can take it back.
+  --for, --timeout   A time from 1s to 1h: 10s, 2m, 1h.
+  --json             Prints one line of JSON, also for errors:
+                     {"ok":true,"code":0,...} or {"ok":false,"code":4,"error":"..."}
+  --                 What follows is text, even if it starts with a dash. Goes
+                     last, after the options.
+
+Messages appear one at a time, in the order they came. They wait while the
+character is hidden or a fullscreen app is in front; status tells why. While
+nobody uses the computer, the message on screen stays until the person is back.
+Questions still time out.
+
+Exit codes
+  0  done
+  2  the command was not right; the error says what is
+  3  the avatar is not running or does not answer
+  4  ask: nobody answered in time
+  5  ask: the person dismissed the question, or it was cleared
+  6  refused for now: show or play while hidden, too many messages waiting, or
+     look on a desktop that does not tell where the avatar is
+
+Examples
+  avatar say "The build is green" --mood happy --from Builder
+  avatar ask "Deploy to production?" --option Deploy --option Wait --from Builder --timeout 2m
+  avatar play celebrate
+
+JSON fields, besides ok and code (error when ok is false)
+  say     messages_before_it, waits_because (null, or why nothing is shown now)
+  ask     choice, index (from 0); after a timeout: was_shown
+  clear   cleared
+  status  doing ("nothing special", "talking", "asking", "sleeping", "hidden"),
+          mood, waiting, hidden_by (null, "person", "command"), waits_because
+  list    moods, gestures (name to description)

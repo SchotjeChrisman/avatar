@@ -1,0 +1,92 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-macos ]
+install-name:    '/usr/lib/libSystem.B.dylib'
+exports:
+  - targets:     [ arm64-macos ]
+    symbols:
+      - _abort
+      - _calloc
+      - _clock_gettime
+      - _close
+      - _closedir
+      - _connect
+      - _dirfd
+      - _dispatch_release
+      - _dispatch_semaphore_create
+      - _dispatch_semaphore_signal
+      - _dispatch_semaphore_wait
+      - _dispatch_time
+      - _dup
+      - __dyld_get_image_header
+      - __dyld_get_image_name
+      - __dyld_get_image_vmaddr_slide
+      - __dyld_image_count
+      - dyld_stub_binder
+      - ___error
+      - _fcntl
+      - _free
+      - _fstat
+      - _getcwd
+      - _getenv
+      - _ioctl
+      - _malloc
+      - _memcmp
+      - _memcpy
+      - _memmove
+      - _mmap
+      - _mprotect
+      - _munmap
+      - _nanosleep
+      - __NSGetArgc
+      - __NSGetArgv
+      - _open
+      - _opendir
+      - _pause
+      - _posix_memalign
+      - _pthread_attr_destroy
+      - _pthread_attr_init
+      - _pthread_attr_setstacksize
+      - _pthread_create
+      - _pthread_detach
+      - _pthread_get_stackaddr_np
+      - _pthread_get_stacksize_np
+      - _pthread_mutexattr_destroy
+      - _pthread_mutexattr_init
+      - _pthread_mutexattr_settype
+      - _pthread_mutex_destroy
+      - _pthread_mutex_init
+      - _pthread_mutex_lock
+      - _pthread_mutex_trylock
+      - _pthread_mutex_unlock
+      - _pthread_self
+      - _pthread_setname_np
+      - _pthread_threadid_np
+      - _readdir
+      - _realloc
+      - _recv
+      - _sched_yield
+      - _send
+      - _setsockopt
+      - _sigaction
+      - _sigaltstack
+      - _signal
+      - _socket
+      - _strerror_r
+      - _strlen
+      - _sysconf
+      - __tlv_atexit
+      - __tlv_bootstrap
+      - __Unwind_Backtrace
+      - __Unwind_GetDataRelBase
+      - __Unwind_GetIP
+      - __Unwind_GetIPInfo
+      - __Unwind_GetLanguageSpecificData
+      - __Unwind_GetRegionStart
+      - __Unwind_GetTextRelBase
+      - __Unwind_Resume
+      - __Unwind_SetGR
+      - __Unwind_SetIP
+      - _write
+      - _writev
+...

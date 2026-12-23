@@ -1,0 +1,11 @@
+[package]
+name = "avatar"
+version = "0.1.0"
+edition = "2021"
+description = "Lets programs and AI systems use the avatar on the desktop"
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true
