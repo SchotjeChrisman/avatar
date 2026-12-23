@@ -1,0 +1,39 @@
+@abstract
+class_name Desktop
+extends Node
+## What the avatar knows about the desktop around its window, and what it can do
+## with that window. Every place and size is in logical pixels.
+
+const UNKNOWN := Vector2.INF
+
+## Places on the desktop; UNKNOWN where the desktop does not tell.
+var cursor := UNKNOWN
+var window_corner := UNKNOWN
+## Empty where the desktop does not tell.
+var screens: Array[Rect2] = []
+var is_fullscreen_app_in_front := false
+
+
+static func of_this_computer() -> Desktop:
+	if OS.get_name() == "macOS":
+		return MacDesktop.new()
+	if not HyprlandRequest.default_socket_path().is_empty():
+		return HyprlandDesktop.new()
+	return PlainDesktop.new()
+
+
+## How many pixels Godot counts for one logical pixel.
+@abstract func pixels_per_logical_pixel() -> float
+
+
+## Gives the window a new size, and a new corner unless that is UNKNOWN.
+@abstract func place_window(corner: Vector2, size: Vector2) -> void
+
+
+## How often the person pressed their hide key since the last call.
+func hide_key_presses() -> int:
+	return 0
+
+
+func _set_window_size(size: Vector2) -> void:
+	get_window().size = Vector2i((size * pixels_per_logical_pixel()).round())
