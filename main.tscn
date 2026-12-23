@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" path="res://main.gd" id="main"]
 [ext_resource type="Script" path="res://desktop/click_area.gd" id="click_area"]
+[ext_resource type="Script" path="res://desktop/cursor.gd" id="cursor"]
+[ext_resource type="Script" path="res://desktop/absence.gd" id="absence"]
+[ext_resource type="Script" path="res://command/command_server.gd" id="command_server"]
+[ext_resource type="Script" path="res://bubble/speech_bubble.gd" id="speech_bubble"]
+[ext_resource type="Script" path="res://desktop/touch.gd" id="touch"]
+[ext_resource type="Script" path="res://desktop/placement.gd" id="placement"]
+[ext_resource type="Script" path="res://bubble/avatar_menu.gd" id="menu"]
 [ext_resource type="Script" path="res://character/placeholder_tiger.gd" id="tiger"]
 
 [sub_resource type="Environment" id="environment"]
@@ -18,8 +25,12 @@ script = ExtResource("main")
 environment = SubResource("environment")
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.98, 5)
-fov = 28.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.98, 5)
+projection = 2
+size = 0.6904
+frustum_offset = Vector2(0, 0.0958)
+near = 1.0
+far = 20.0
 
 [node name="KeyLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.707, -0.354, 0.612, 0, 0.866, 0.5, -0.707, -0.354, 0.612, 0, 0, 0)
@@ -31,3 +42,26 @@ script = ExtResource("tiger")
 
 [node name="ClickArea" type="Node" parent="."]
 script = ExtResource("click_area")
+
+[node name="Cursor" type="Node" parent="."]
+script = ExtResource("cursor")
+
+[node name="Absence" type="Node" parent="."]
+script = ExtResource("absence")
+
+[node name="CommandServer" type="Node" parent="."]
+script = ExtResource("command_server")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="SpeechBubble" type="PanelContainer" parent="Overlay"]
+script = ExtResource("speech_bubble")
+
+[node name="Menu" type="PanelContainer" parent="Overlay"]
+script = ExtResource("menu")
+
+[node name="Touch" type="Node" parent="."]
+script = ExtResource("touch")
+
+[node name="Placement" type="Node" parent="."]
+script = ExtResource("placement")
