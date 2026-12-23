@@ -3,9 +3,12 @@
 {
   lib,
   stdenv,
+  cargo,
   makeWrapper,
+  rustc,
   godotPackages_4_8,
   wayland,
+  wayland-scanner,
 }:
 let
   inherit (godotPackages_4_8) godot;
@@ -17,7 +20,14 @@ stdenv.mkDerivation {
   src = lib.fileset.toSource {
     root = ./.;
     fileset = lib.fileset.unions [
+      ./bubble
       ./character
+      ./client/Cargo.lock
+      ./client/Cargo.toml
+      ./client/build.sh
+      ./client/help.txt
+      ./client/src
+      ./command
       ./desktop
       ./dev/import.sh
       ./main.gd
@@ -28,31 +38,38 @@ stdenv.mkDerivation {
   };
 
   nativeBuildInputs = [
+    cargo
     godot
     makeWrapper
+    rustc
+    wayland-scanner
   ];
   buildInputs = [ wayland ];
 
-  postPatch = "patchShebangs dev native";
+  postPatch = "patchShebangs client dev native";
 
   buildPhase = ''
     runHook preBuild
-    HOME=$TMPDIR AVATAR_PLATFORMS=linux dev/import.sh
+    export HOME=$TMPDIR AVATAR_PLATFORMS=linux
+    dev/import.sh
+    client/build.sh
     runHook postBuild
   '';
 
   installPhase = ''
     runHook preInstall
     mkdir -p $out/share/avatar
+    install -D client/bin/linux/avatar $out/bin/avatar
+    rm -r client
     cp -r . $out/share/avatar
-    makeWrapper ${lib.getExe godot} $out/bin/avatar --add-flags "--path $out/share/avatar"
+    makeWrapper ${lib.getExe godot} $out/bin/avatar-app --add-flags "--path $out/share/avatar"
     runHook postInstall
   '';
 
   meta = {
     description = "A 3D desktop companion for Linux and macOS";
     homepage = "https://github.com/SchotjeChrisman/avatar";
-    mainProgram = "avatar";
+    mainProgram = "avatar-app";
     platforms = [ "x86_64-linux" ];
   };
 }
