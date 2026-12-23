@@ -24,10 +24,17 @@ func test_nearly_transparent_pixels_do_not_count() -> void:
 	check(Silhouette.outline_of(haze).is_empty(), "no polygon")
 
 
-func test_largest_shape_wins() -> void:
-	var outline := Silhouette.outline_of(_frame_with([Rect2i(2, 2, 8, 8), Rect2i(40, 20, 40, 40)]))
-	check(Geometry2D.is_point_in_polygon(Vector2(60, 40), outline), "the large shape is inside")
-	check(not Geometry2D.is_point_in_polygon(Vector2(5, 5), outline), "the small shape is outside")
+func test_separate_shapes_are_all_inside() -> void:
+	var shapes: Array[Rect2i] = [Rect2i(4, 4, 20, 12), Rect2i(40, 20, 40, 40), Rect2i(6, 60, 14, 14)]
+	var outline := Silhouette.outline_of(_frame_with(shapes))
+	for x in range(1, 100, 3):
+		for y in range(1, 80, 3):
+			var place := Vector2(x + 0.37, y + 0.41)
+			var is_near_an_edge := shapes.any(func(shape: Rect2i) -> bool:
+				return shape.grow(3).has_point(place) and not shape.grow(-3).has_point(place))
+			var is_on_a_shape := shapes.any(func(shape: Rect2i) -> bool: return shape.has_point(place))
+			if not is_near_an_edge:
+				check(Geometry2D.is_point_in_polygon(place, outline) == is_on_a_shape, "at %s" % place)
 
 
 func test_a_shape_touching_the_frame_edge_is_kept() -> void:
