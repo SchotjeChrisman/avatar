@@ -2,7 +2,7 @@
 
 A plush tiger that lives on the desktop, above every app, on Linux (Wayland) and macOS. Built with Godot 4.8.
 
-**Status: early.** The transparent, click-through window works with a placeholder character. The real tiger, its animation and an `avatar` command for controlling it come next.
+**Status: early.** The transparent, click-through window works, and a placeholder character breathes, blinks, follows the cursor with its eyes, answers clicks and stroking, and falls asleep when the computer is left alone. Programs can let it talk and ask questions with the `avatar` command. The real tiger comes next.
 
 ## Run
 
@@ -12,13 +12,40 @@ Linux, with Nix:
 nix run github:SchotjeChrisman/avatar
 ```
 
-macOS on Apple silicon: build `build/macos/Avatar.zip` as described under Development, unpack it and open the app. It has no Dock icon; `killall Avatar` stops it.
+macOS on Apple silicon: build `build/macos/Avatar.zip` as described under Development, unpack it and open the app. It has no Dock icon; a right click on the avatar has Quit.
+
+## The `avatar` command
+
+Any program or AI system that can run a command can use the avatar. The Nix package has it next to the app, the Mac zip has it next to `Avatar.app`: put it in a folder on your `PATH`.
+
+```sh
+avatar say "The build is green" --mood happy --from Builder
+avatar ask "Deploy to production?" --option Deploy --option Wait --from Builder --timeout 2m
+avatar play celebrate
+```
+
+`avatar --help` explains everything an AI needs, `avatar list` names every mood and gesture. `ask` prints the option that was clicked; exit codes tell a timeout from a dismissed question. With `--json` every answer is one line of JSON.
+
+To tell an AI about it, a line such as this in its instructions is enough: *You can talk to me through the character on my desktop with the `avatar` command. Run `avatar --help` first.*
+
+Messages from several programs wait for their turn. They are shown as plain text and never run or opened. The app listens on a socket in a folder that only your user can open, and on no network port; from another machine, run the command over SSH.
+
+`avatar toggle` hides or shows the avatar for you. Once you have hidden the avatar, no program can bring it back. On macOS the keys are Control-Option-A; on Hyprland, bind the command to a key as shown below.
+
+Known limits: the hide key works within 2 seconds while up to 100 programs keep the avatar busy with ordinary text. With hundreds of programs, or text jumbled from many scripts, it can take longer and messages can fail with "the avatar does not answer".
+
+## Daily use
+
+Drag the avatar to move it. A right click opens a menu to make it smaller or bigger, hide it, quit, and on macOS to start it at login. It remembers its size, and on macOS and Hyprland also its place. While a fullscreen app is in front on its screen it goes away, and messages wait until afterwards.
 
 ## Desktop setup
 
-macOS needs nothing. A Wayland desktop decides itself which windows stay on top, so Hyprland needs one rule:
+macOS needs nothing. A Wayland desktop decides itself which windows stay on top, so Hyprland needs a rule, and it is the place for the hide key and for starting at login:
 
 ```lua
+hl.bind("SUPER + A", hl.dsp.exec_cmd("avatar toggle"))
+hl.on("hyprland.start", function() hl.exec_cmd("avatar-app") end)
+
 hl.window_rule({
   name = "avatar",
   match = { class = "^Avatar$" },
@@ -33,6 +60,8 @@ hl.window_rule({
 })
 ```
 
+On macOS and Hyprland the avatar sees the cursor anywhere on the screen. Other Wayland desktops only tell where it is while it is over the avatar, and not when an app is fullscreen. Falling asleep needs a desktop with `ext-idle-notify`, such as Hyprland or Sway.
+
 ## Development
 
 Everything runs in a container, without a GPU or a display.
@@ -41,6 +70,12 @@ Everything runs in a container, without a GPU or a display.
 podman build -t avatar-dev dev
 dev/run.sh dev/check.sh            # type checks and unit tests
 dev/run.sh dev/desktop_test.sh 1.5 # the real window on a headless desktop, at a screen scale
+dev/run.sh dev/live_check.sh movement   # it moves, and looks at a cursor outside its window
+dev/run.sh dev/live_check.sh reactions  # clicks, strokes, falling asleep and waking
+dev/run.sh dev/live_check.sh command    # the avatar command: bubbles, questions, hiding
+dev/run.sh dev/live_check.sh menu       # dragging, resizing, hiding and quitting
+dev/run.sh dev/live_check.sh hyprland   # fullscreen apps and remembering its place
+dev/run.sh dev/film.sh             # contact sheets of every mood and gesture, into build/film/
 dev/run.sh dev/export.sh           # the Linux program and the Mac app, into build/
 ```
 
