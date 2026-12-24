@@ -28,6 +28,8 @@ const FEEL: Dictionary[Pose.Channel, Vector2] = {
 	Pose.Channel.TAIL_LIFT: Vector2(7.0, 0.55),
 	Pose.Channel.SQUASH: Vector2(20.0, 0.4),
 	Pose.Channel.BELLY_PRESS: Vector2(24.0, 0.25),
+	Pose.Channel.PAWS_UP: Vector2(18.0, 0.6),
+	Pose.Channel.PAWS_APART: Vector2(14.0, 0.8),
 	Pose.Channel.FOOT_LEFT_UP: Vector2(22.0, 0.5),
 	Pose.Channel.FOOT_RIGHT_UP: Vector2(22.0, 0.5),
 	Pose.Channel.HOP: Vector2(32.0, 1.0),

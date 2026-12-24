@@ -23,7 +23,7 @@ var _view_to_the_side := 0.0
 func test_moods_and_gestures_stay_above_ground_and_in_the_window() -> void:
 	_place_tiger()
 	for mood in Mood.all:
-		for gesture: StringName in [&"celebrate", &"wiggle", &"stretch"]:
+		for gesture: StringName in [&"celebrate", &"wiggle", &"stretch", &"shrug", &"hop"]:
 			var life := _settled_life(mood)
 			life.play(Gesture.all[gesture])
 			_watch(life, Gesture.all[gesture].duration, "%s while %s" % [gesture, mood])
@@ -220,6 +220,56 @@ func test_a_raised_paw_goes_around_the_hind_leg() -> void:
 	_tiger.free()
 
 
+func test_both_paws_go_up_in_front_without_the_elbows_sticking_out() -> void:
+	_place_tiger()
+	_show({})
+	var shoulders := _place_of("front_leg_1_L").x - _place_of("front_leg_1_R").x
+	for step in range(1, 11):
+		_show({Pose.Channel.PAWS_UP: step / 5.0, Pose.Channel.PAWS_APART: 0.0})
+		var elbows := _place_of("front_leg_2_L").x - _place_of("front_leg_2_R").x
+		check(elbows < 1.1 * shoulders, "raised by %.1f: %.2f m between the elbows" % [step / 5.0, elbows])
+		check(_place_of("front_leg_paw_L").z > _place_of("front_leg_1_L").z, "raised by %.1f: in front" % (step / 5.0))
+	check(_place_of("front_leg_paw_L").y > _place_of("front_leg_1_L").y, "the paws end above the shoulders")
+	_tiger.free()
+
+
+func test_paws_apart_go_to_their_own_sides() -> void:
+	_place_tiger()
+	_show({Pose.Channel.PAWS_UP: 1.5})
+	var together := _place_of("front_leg_paw_L").x - _place_of("front_leg_paw_R").x
+	_show({Pose.Channel.PAWS_UP: 1.5, Pose.Channel.PAWS_APART: 0.5})
+	var apart := _place_of("front_leg_paw_L").x - _place_of("front_leg_paw_R").x
+	check(apart > together + 0.4, "from %.2f to %.2f m apart" % [together, apart])
+	_tiger.free()
+
+
+func test_a_paw_that_is_up_already_joins_the_other_one() -> void:
+	_place_tiger()
+	_show({Pose.Channel.ARM_RIGHT_RAISE: 0.7, Pose.Channel.PAWS_UP: 1.7, Pose.Channel.PAWS_APART: 0.4})
+	var left := _place_of("front_leg_paw_R")
+	var right := _place_of("front_leg_paw_L")
+	check(right.distance_to(Vector3(-left.x, left.y, left.z)) < 0.03, "both alike: %s and %s" % [left, right])
+	_tiger.free()
+
+
+func test_sent_away_halfway_a_gesture_it_stays_in_the_window() -> void:
+	_place_tiger()
+	for gesture: StringName in [&"celebrate", &"stretch", &"shrug"]:
+		var life := _settled_life(Mood.CALM)
+		life.play(Gesture.all[gesture])
+		for frame in 24:
+			life.advance(FRAME)
+		var prance := Prance.new()
+		prance.skip(true)
+		var step := func(delta: float) -> Pose:
+			prance.advance(delta, false, 2.6)
+			var pose := life.advance(delta)
+			prance.add_to(pose)
+			return pose
+		_watch_poses(step, 3.0, "sent away during %s" % gesture)
+	_tiger.free()
+
+
 func test_the_belly_fills_out_when_the_paws_are_up() -> void:
 	_place_tiger()
 	_show({})
@@ -227,6 +277,9 @@ func test_the_belly_fills_out_when_the_paws_are_up() -> void:
 	_show({Pose.Channel.ARM_LEFT_RAISE: 2.5, Pose.Channel.ARM_RIGHT_RAISE: 2.5})
 	var raised := _skeleton.get_bone_global_pose(_skeleton.find_bone("spine_1")).basis.x.length()
 	check(raised > 1.2 * sitting, "the belly is wider")
+	_show({Pose.Channel.PAWS_UP: 2.0})
+	raised = _skeleton.get_bone_global_pose(_skeleton.find_bone("spine_1")).basis.x.length()
+	check(raised > 1.2 * sitting, "also when they go up in front")
 	var head := _skeleton.get_bone_global_pose(_skeleton.find_bone("head")).basis.get_scale()
 	check(head.is_equal_approx(Vector3.ONE), "the head keeps its size: %s" % head)
 	_tiger.free()

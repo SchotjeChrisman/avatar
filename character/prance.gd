@@ -106,7 +106,7 @@ func add_to(pose: Pose) -> void:
 	var standing := clampf(_standing.place, 0.0, 1.0)
 	for channel: Pose.Channel in [
 		Pose.Channel.CURL_UP, Pose.Channel.ARM_LEFT_RAISE, Pose.Channel.ARM_RIGHT_RAISE, Pose.Channel.LEAN,
-		Pose.Channel.FOOT_LEFT_UP, Pose.Channel.FOOT_RIGHT_UP,
+		Pose.Channel.PAWS_UP, Pose.Channel.PAWS_APART, Pose.Channel.FOOT_LEFT_UP, Pose.Channel.FOOT_RIGHT_UP,
 		Pose.Channel.HEAD_YAW, Pose.Channel.HEAD_PITCH, Pose.Channel.HEAD_ROLL, Pose.Channel.HOP, Pose.Channel.TAIL_SWING,
 	]:
 		pose.values[channel] *= 1.0 - standing

@@ -32,6 +32,10 @@ enum Channel {
 	LEAN,
 	ARM_LEFT_RAISE,
 	ARM_RIGHT_RAISE,
+	# Both front paws together, in front of the chest: how high the legs swing
+	# forward, and how far apart.
+	PAWS_UP,
+	PAWS_APART,
 	FOOT_LEFT_UP,
 	FOOT_RIGHT_UP,
 	TAIL_SWING,

@@ -81,6 +81,9 @@ const ELBOW_TURN := 2.0
 ## On its way the paw passes in front of the chest: farther out it would go
 ## through the hind leg first and then out of the window.
 const FORWARD_SWING := 1.3
+## Of the lift of both paws, the part that comes from the elbows.
+const ELBOW_SHARE_OF_LIFT := 0.22
+const BOTH_PAWS_FROM := 0.8
 ## Raised front legs have to be back down when it is this far on its way to
 ## lying, or they end up under the ground.
 const LEGS_DOWN_BY := 0.4
@@ -275,18 +278,23 @@ func apply(pose: Pose) -> void:
 	_model.scale = Vector3(width, height, width)
 	# It lies on its legs, so then they cannot be raised.
 	var can_raise := 1.0 - smoothstep(0.0, LEGS_DOWN_BY, lying)
-	var left_raised := can_raise * clampf(value[Pose.Channel.ARM_LEFT_RAISE] / HIGHEST_RAISE, 0.0, 1.0)
-	var right_raised := can_raise * clampf(value[Pose.Channel.ARM_RIGHT_RAISE] / HIGHEST_RAISE, 0.0, 1.0)
+	var paws_up := can_raise * maxf(value[Pose.Channel.PAWS_UP], 0.0)
+	# A paw that is up by itself joins the other one when both go up. Squared,
+	# because the swing of one paw goes by the square root and would stop dead.
+	var can_raise_one := can_raise * (1.0 - smoothstep(0.0, BOTH_PAWS_FROM, paws_up)) ** 2
+	var left_raised := can_raise_one * clampf(value[Pose.Channel.ARM_LEFT_RAISE] / HIGHEST_RAISE, 0.0, 1.0)
+	var right_raised := can_raise_one * clampf(value[Pose.Channel.ARM_RIGHT_RAISE] / HIGHEST_RAISE, 0.0, 1.0)
 	_lie_down(lying)
 	_stand_up(value)
 	var ground := _place_on_ground(standing, value[Pose.Channel.HEADING])
 	_model.position.x = ground.origin.x
 	_model.position.z = ground.origin.z
 	_model.rotation.y = value[Pose.Channel.HEADING]
-	_fill_torso(value[Pose.Channel.BREATH], maxf(left_raised, right_raised), value[Pose.Channel.BELLY_PRESS])
+	_fill_torso(value[Pose.Channel.BREATH], maxf(maxf(left_raised, right_raised), minf(paws_up / HIGHEST_RAISE, 1.0)), value[Pose.Channel.BELLY_PRESS])
 	_turn_head(value)
 	_apply_side("R", -1.0, left_raised, value[Pose.Channel.EAR_LEFT_BACK])
 	_apply_side("L", 1.0, right_raised, value[Pose.Channel.EAR_RIGHT_BACK])
+	_lift_both_paws(paws_up, value[Pose.Channel.PAWS_APART])
 	_lift_foot("R", can_raise * value[Pose.Channel.FOOT_LEFT_UP])
 	_lift_foot("L", can_raise * value[Pose.Channel.FOOT_RIGHT_UP])
 	_apply_tail(value[Pose.Channel.TAIL_SWING], value[Pose.Channel.TAIL_LIFT], standing)
@@ -460,6 +468,16 @@ func _apply_side(side: String, outwards: float, raised: float, ear_back: float) 
 	var ear := _skeleton.find_bone("ear_1_" + side)
 	var fold := Quaternion(Vector3.RIGHT, -EARS_FARTHEST_BACK * ear_back)
 	_skeleton.set_bone_pose_rotation(ear, _skeleton.get_bone_pose_rotation(ear) * fold)
+
+
+## The legs swing forward and up like those of a stuffed toy, nearly straight.
+func _lift_both_paws(lift: float, apart: float) -> void:
+	for side: String in ["L", "R"]:
+		var outwards := 1.0 if side == "L" else -1.0
+		var swing := Quaternion(Vector3.LEFT, (1.0 - ELBOW_SHARE_OF_LIFT) * lift)
+		var spread := Quaternion(Vector3.UP, outwards * apart)
+		_turn(_skeleton.find_bone("front_leg_1_" + side), spread * swing)
+		_turn(_skeleton.find_bone("front_leg_2_" + side), Quaternion(spread * Vector3.LEFT, ELBOW_SHARE_OF_LIFT * lift))
 
 
 func _lift_foot(side: String, angle: float) -> void:
