@@ -4,5 +4,5 @@ targets:         [ arm64-macos ]
 install-name:    '/usr/lib/libSystem.B.dylib'
 exports:
   - targets:     [ arm64-macos ]
-    symbols:     [ ___stack_chk_fail, ___stack_chk_guard, dyld_stub_binder ]
+    symbols:     [ _getpid, ___stack_chk_fail, ___stack_chk_guard, _memcpy, _memset, _responsibility_get_pid_responsible_for_pid, dyld_stub_binder ]
 ...

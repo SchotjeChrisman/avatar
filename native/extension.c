@@ -1,8 +1,9 @@
 // Registers the class DesktopWindow with Godot, with the functions of window.h
-// as static methods.
+// and sound.h as static methods.
 #include <stdbool.h>
 #include <stddef.h>
 #include "gdextension_interface.h"
+#include "sound.h"
 #include "window.h"
 
 #define EXPORT __attribute__((visibility("default")))
@@ -35,7 +36,7 @@ static void set_click_area_from_types(void *data, GDExtensionClassInstancePtr in
 	set_click_area((void *)*(const int64_t *)arguments[0], (void *)*(const int64_t *)arguments[1], numbers, number_count / 4);
 }
 
-// A function of window.h that takes and returns only whole numbers.
+// A function that takes and returns only whole numbers.
 typedef struct {
 	const char *name;
 	int64_t (*call)(const int64_t *arguments);
@@ -60,11 +61,37 @@ static int64_t call_hide_key_presses(const int64_t *arguments) {
 	return hide_key_presses();
 }
 
+static int64_t call_start_listening(const int64_t *arguments) {
+	return start_listening();
+}
+
+static int64_t call_stop_listening(const int64_t *arguments) {
+	stop_listening();
+	return 0;
+}
+
+static int64_t call_next_moment(const int64_t *arguments) {
+	return next_moment();
+}
+
+static int64_t call_find_players(const int64_t *arguments) {
+	return find_players();
+}
+
+static int64_t call_player_fact(const int64_t *arguments) {
+	return player_fact(arguments[0], arguments[1]);
+}
+
 static const NumberMethod number_methods[] = {
 	{"stay_above_everything", call_stay_above_everything, 1, {"window"}},
 	{"is_fullscreen_app_in_front", call_is_fullscreen_app_in_front, 0, {}},
 	{"hide_key_presses", call_hide_key_presses, 0, {}},
 	{"is_left_alone", call_is_left_alone, 2, {"display", "seconds"}},
+	{"start_listening", call_start_listening, 0, {}},
+	{"stop_listening", call_stop_listening, 0, {}},
+	{"next_moment", call_next_moment, 0, {}},
+	{"find_players", call_find_players, 0, {}},
+	{"player_fact", call_player_fact, 2, {"player", "fact"}},
 };
 
 static void call_number_method_from_types(void *data, GDExtensionClassInstancePtr instance, const GDExtensionConstTypePtr *arguments, GDExtensionTypePtr result) {

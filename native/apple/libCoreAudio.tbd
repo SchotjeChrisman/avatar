@@ -1,0 +1,8 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-macos ]
+install-name:    '/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio'
+exports:
+  - targets:     [ arm64-macos ]
+    symbols:     [ _AudioDeviceCreateIOProcID, _AudioDeviceDestroyIOProcID, _AudioDeviceStart, _AudioDeviceStop, _AudioHardwareCreateAggregateDevice, _AudioHardwareCreateProcessTap, _AudioHardwareDestroyAggregateDevice, _AudioHardwareDestroyProcessTap, _AudioObjectGetPropertyData ]
+...
