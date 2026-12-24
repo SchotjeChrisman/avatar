@@ -2,7 +2,7 @@
 
 A plush tiger that lives on the desktop, above every app, on Linux (Wayland) and macOS. Built with Godot 4.8.
 
-**Status: early.** The transparent, click-through window works, and a placeholder character breathes, blinks, follows the cursor with its eyes, answers clicks and stroking, and falls asleep when the computer is left alone. Programs can let it talk and ask questions with the `avatar` command. The real tiger comes next.
+**Status: early.** The transparent, click-through window works, and a plush tiger breathes, blinks, turns its head to the cursor, answers clicks and stroking, and falls asleep when the computer is left alone. Programs can let it talk and ask questions with the `avatar` command.
 
 ## Run
 
@@ -12,7 +12,7 @@ Linux, with Nix:
 nix run github:SchotjeChrisman/avatar
 ```
 
-macOS on Apple silicon: build `build/macos/Avatar.zip` as described under Development, unpack it and open the app. It has no Dock icon; a right click on the avatar has Quit.
+macOS on Apple silicon: build `build/macos/Avatar.zip` as described under Development, unpack it and open the app. It has no Dock icon; its icon in the menu bar has Quit, and so has a right click on the avatar.
 
 ## The `avatar` command
 
@@ -36,7 +36,7 @@ Known limits: the hide key works within 2 seconds while up to 100 programs keep 
 
 ## Daily use
 
-Drag the avatar to move it. A right click opens a menu to make it smaller or bigger, hide it, quit, and on macOS to start it at login. It remembers its size, and on macOS and Hyprland also its place. While a fullscreen app is in front on its screen it goes away, and messages wait until afterwards.
+Drag the avatar to move it. A right click opens a menu to make it smaller or bigger, hide it, quit, and on macOS to start it at login. On macOS a tiger icon in the menu bar has the same options, and brings a hidden avatar back. It remembers its size, and on macOS and Hyprland also its place. While a fullscreen app is in front on its screen it goes away, and messages wait until afterwards. It prances off the nearest edge of its screen when it goes, in about four seconds from a corner, and back to its place when it comes. On a Wayland desktop other than Hyprland a window cannot move itself, so there it does so at the edge of its own window.
 
 ## Desktop setup
 
@@ -54,11 +54,14 @@ hl.window_rule({
   no_initial_focus = true,
   no_shadow = true,
   no_blur = true,
+  no_anim = true,
   border_size = 0,
   rounding = 0,
   move = { "monitor_w - window_w - 24", "monitor_h - window_h - 24" },
 })
 ```
+
+Without `no_anim`, Hyprland's own animation trails behind the prance.
 
 On macOS and Hyprland the avatar sees the cursor anywhere on the screen. Other Wayland desktops only tell where it is while it is over the avatar, and not when an app is fullscreen. Falling asleep needs a desktop with `ext-idle-notify`, such as Hyprland or Sway.
 
@@ -76,7 +79,10 @@ dev/run.sh dev/live_check.sh command    # the avatar command: bubbles, questions
 dev/run.sh dev/live_check.sh menu       # dragging, resizing, hiding and quitting
 dev/run.sh dev/live_check.sh hyprland   # fullscreen apps and remembering its place
 dev/run.sh dev/film.sh             # contact sheets of every mood and gesture, into build/film/
+dev/run.sh dev/look.sh             # the tiger from a few sides and close up, into build/look/
 dev/run.sh dev/export.sh           # the Linux program and the Mac app, into build/
 ```
+
+Without a graphics card the full fur takes seconds to draw, so the checks start the app with `-- --thin-fur`. With `-- --measure` it writes down how long the graphics card works on a frame.
 
 `dev/desktop_test.sh` puts the avatar over another app's window, clicks on and beside the tiger, and leaves its screenshots and logs in `build/`.
