@@ -48,6 +48,21 @@ func test_it_follows_a_change_of_song() -> void:
 	check(beat.clearness > 0.6, "clear, %.2f" % beat.clearness)
 
 
+func test_a_change_of_song_never_makes_the_count_jump() -> void:
+	var beat := Beat.new()
+	for beats_per_minute: float in [90.0, 125.0, 70.0]:
+		var next_moment := 0.0
+		for frame in 600:
+			var before := beat.count
+			while next_moment <= frame * FRAME:
+				var bass := 0.3 * exp(-fposmod(next_moment, 60.0 / beats_per_minute) * 14.0)
+				beat.hear(bass, bass)
+				next_moment += 0.01
+			beat.advance(FRAME)
+			var speed := (beat.count - before) / FRAME
+			check(speed > 0.7 and speed < 3.2, "%.1f beats a second" % speed)
+
+
 func test_noise_and_silence_have_no_beat() -> void:
 	_random.seed = 2
 	var beat := Beat.new()
@@ -87,7 +102,10 @@ func test_the_groove_nods_and_lifts_its_foot_between_beats() -> void:
 	groove.advance(FRAME, true, 0.5, 1.0, 1.0)
 	var between := Pose.new()
 	groove.add_to(between)
-	check(on_beat.values[Pose.Channel.HEAD_PITCH] < between.values[Pose.Channel.HEAD_PITCH] - 0.1, "the head is down on the beat")
+	groove.advance(FRAME, true, 1.0, 1.0, 1.0)
+	var next_beat := Pose.new()
+	groove.add_to(next_beat)
+	check(on_beat.values[Pose.Channel.HEAD_PITCH] < next_beat.values[Pose.Channel.HEAD_PITCH] - 0.1, "the head is down on every other beat")
 	check(on_beat.values[Pose.Channel.FOOT_RIGHT_UP] < 0.01 and between.values[Pose.Channel.FOOT_RIGHT_UP] > 0.4, "the foot taps on it")
 
 

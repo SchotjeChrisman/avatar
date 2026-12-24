@@ -19,10 +19,12 @@ const CLEAREST := 0.42
 ## So quickly it believes a look that says otherwise.
 const BELIEVES := 0.4
 const LOUDNESS_THAT_COUNTS := 0.001
-## How much of a difference with the music is made up for at every look.
-const CATCHES_UP := 0.35
-## Farther off than this part of a beat, it joins in anew.
-const JOINS_ANEW_FROM := 0.25
+## How quickly a difference with the music is made up for, in parts a second.
+const CATCHES_UP := 1.0
+## It never counts more than this part faster or slower to do so: whoever moves
+## to the count would jerk.
+const MOST_HURRY := 0.25
+const SPEED_FOLLOWS := 1.5
 
 ## How clear the beat is, from 0 to 1.
 var clearness := 0.0
@@ -31,6 +33,8 @@ var length := 0.5
 ## Counts the beats; a whole number is the beat itself.
 var count := 0.0
 
+var _beats_per_second := 1.0 / length
+var _beats_behind := 0.0
 var _attacks := PackedFloat32Array()
 var _next := 0
 var _heard := 0
@@ -57,7 +61,11 @@ func hear(loudness: float, bass: float) -> void:
 
 
 func advance(delta: float) -> void:
-	count += delta / length
+	_beats_per_second = lerpf(_beats_per_second, 1.0 / length, 1.0 - exp(-SPEED_FOLLOWS * delta))
+	var most := MOST_HURRY * _beats_per_second * delta
+	var made_up := clampf(_beats_behind * (1.0 - exp(-CATCHES_UP * delta)), -most, most)
+	_beats_behind -= made_up
+	count += _beats_per_second * delta + made_up
 
 
 func forget() -> void:
@@ -90,7 +98,7 @@ func _look_for_beat() -> void:
 		return
 	var moments := best + SHORTEST_BEAT - 1 + _top_between(likeness[best - 1], likeness[best], likeness[best + 1])
 	length = moments / MOMENTS_PER_SECOND
-	_follow(_since_last_beat(attacks, moments) / moments)
+	_beats_behind = wrapf(_since_last_beat(attacks, moments) / moments - count, -0.5, 0.5)
 
 
 ## The newest moment comes first, and what is always there is left out.
@@ -138,8 +146,3 @@ func _since_last_beat(attacks: PackedFloat32Array, moments: float) -> float:
 			best_sum = sum
 			best = since
 	return best
-
-
-func _follow(part_of_beat: float) -> void:
-	var difference := wrapf(part_of_beat - count, -0.5, 0.5)
-	count += difference if absf(difference) > JOINS_ANEW_FROM else CATCHES_UP * difference

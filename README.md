@@ -56,7 +56,7 @@ The voice is one of the ready-made voices of [Supertonic 3](https://huggingface.
 
 ### Music and video
 
-While music plays the tiger nods and taps its foot on the beat. While a video plays it mostly looks at that window, at the cursor when that comes close, and at you now and then.
+While music plays the tiger taps its foot on the beat and nods on every other one. While a video plays it mostly looks at that window, at the cursor when that comes close, and at you now and then.
 
 For the beat it listens to what the computer plays, not to the microphone. Every hundredth of a second only the loudness is kept, for six seconds; no sound is stored or sent. It listens only while the tiger is on screen, and on macOS only while an app plays something and no app is in a call. macOS 14.2 or newer asks for permission; without it the tiger sways without the beat. Older versions of macOS have music only without the beat, or not at all. Linux needs `pw-record` of PipeWire 1.4 or newer.
 
