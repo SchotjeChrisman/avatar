@@ -1,6 +1,6 @@
 class_name Reactions
 extends RefCounted
-## How the character responds to its person: the cursor coming near, a click, a
+## How the character responds to its person: the cursor coming near, a poke, a
 ## stroke, and the computer being left alone.
 
 enum Wakefulness { AWAKE, DROWSY, ASLEEP }
@@ -8,8 +8,7 @@ enum Wakefulness { AWAKE, DROWSY, ASLEEP }
 ## Distances are in logical pixels from the middle of the body.
 const NEAR := 260.0
 const SECONDS_BETWEEN_GREETINGS := 20.0
-const CLICK_REPLIES: Array[StringName] = [&"wiggle", &"hop", &"wink", &"giggle"]
-const PATIENCE_CLICKS := 5
+const PATIENCE_POKES := 5
 const PATIENCE_SECONDS := 3.0
 const GRUMPY_SECONDS := 4.0
 ## How long it is stroked before it closes its eyes, and how long a pause may be.
@@ -22,11 +21,10 @@ const SHORTEST_WAY_BACK := 25.0
 const DROWSY_SECONDS := 12.0
 
 var _life: Life
-var _random := RandomNumberGenerator.new()
 var _wakefulness := Wakefulness.AWAKE
 var _is_near := false
 var _seconds_since_greeting := INF
-var _recent_clicks: Array[float] = []
+var _recent_pokes: Array[float] = []
 var _grumpy_seconds := 0.0
 var _stroked_seconds := 0.0
 var _seconds_since_stroke := INF
@@ -37,9 +35,8 @@ var _farthest_since_turn := Vector2.ZERO
 var _drowsy_seconds := 0.0
 
 
-func _init(life: Life, random_seed: int) -> void:
+func _init(life: Life) -> void:
 	_life = life
-	_random.seed = random_seed
 
 
 ## The mood these reactions ask for, or an empty name to keep its own.
@@ -58,7 +55,7 @@ func mood() -> StringName:
 func advance(delta: float, distance_to_cursor: float, is_left_alone: bool) -> void:
 	_grumpy_seconds = maxf(_grumpy_seconds - delta, 0.0)
 	_feel_stroke(delta)
-	_forget_clicks(delta)
+	_forget_pokes(delta)
 	if is_left_alone:
 		_fall_asleep(delta)
 		return
@@ -66,14 +63,15 @@ func advance(delta: float, distance_to_cursor: float, is_left_alone: bool) -> vo
 	_notice_cursor(delta, distance_to_cursor)
 
 
-func click() -> void:
-	_recent_clicks.append(0.0)
-	if _recent_clicks.size() >= PATIENCE_CLICKS:
-		_recent_clicks.clear()
+## The person clicked a spot, one of Gesture.when_poked.
+func poke(spot: StringName) -> void:
+	_recent_pokes.append(0.0)
+	if _recent_pokes.size() >= PATIENCE_POKES:
+		_recent_pokes.clear()
 		_grumpy_seconds = GRUMPY_SECONDS
-		_life.play(Gesture.all[&"shake"])
+		_life.play(Gesture.all[&"huff"])
 	elif _grumpy_seconds == 0.0:
-		_life.play(Gesture.all[CLICK_REPLIES[_random.randi_range(0, CLICK_REPLIES.size() - 1)]])
+		_life.play(Gesture.when_poked[spot])
 
 
 ## The cursor moved by so many pixels over the character.
@@ -99,11 +97,11 @@ func _feel_stroke(delta: float) -> void:
 	_farthest_since_turn = _stroke_place
 
 
-func _forget_clicks(delta: float) -> void:
-	for index in _recent_clicks.size():
-		_recent_clicks[index] += delta
-	while not _recent_clicks.is_empty() and _recent_clicks[0] > PATIENCE_SECONDS:
-		_recent_clicks.remove_at(0)
+func _forget_pokes(delta: float) -> void:
+	for index in _recent_pokes.size():
+		_recent_pokes[index] += delta
+	while not _recent_pokes.is_empty() and _recent_pokes[0] > PATIENCE_SECONDS:
+		_recent_pokes.remove_at(0)
 
 
 func _notice_cursor(delta: float, distance: float) -> void:

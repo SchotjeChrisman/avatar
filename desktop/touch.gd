@@ -3,7 +3,7 @@ extends Node
 ## Tells apart what the pointer does to the character: a click, a stroke, a drag
 ## or asking for the menu. Clicks on the bubble never get here.
 
-signal clicked
+signal clicked(place: Vector2)
 signal stroked(movement: Vector2)
 signal dragged
 signal menu_requested
@@ -37,7 +37,7 @@ func _press_or_release(button: InputEventMouseButton) -> void:
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if _is_pressed and not button.pressed:
-		clicked.emit()
+		clicked.emit(_pressed_at)
 	_is_pressed = button.pressed
 	_pressed_at = button.position
 

@@ -19,7 +19,7 @@ const SECONDS_OF_TALK_PER_CHARACTER := 0.045
 var _desktop := Desktop.of_this_computer()
 var _state := AvatarState.new()
 var _life := Life.new(Time.get_ticks_usec())
-var _reactions := Reactions.new(_life, Time.get_ticks_usec())
+var _reactions := Reactions.new(_life)
 var _shown_reaction: StringName = &""
 var _shown_message: Message
 var _is_still := STILL_ARGUMENT in OS.get_cmdline_user_args()
@@ -221,11 +221,13 @@ func _fit_to_window() -> void:
 	_click_area.refresh()
 
 
-func _on_clicked() -> void:
+func _on_clicked(place: Vector2) -> void:
 	if _menu.visible:
 		_menu.close()
-	else:
-		_reactions.click()
+		return
+	var spot := _tiger.spot_at(place, _camera)
+	print_verbose("poked: ", spot)
+	_reactions.poke(spot)
 
 
 func _on_dragged() -> void:

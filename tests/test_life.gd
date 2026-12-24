@@ -47,6 +47,21 @@ func test_it_breathes_and_blinks_by_itself() -> void:
 	check(blinks > 8 and blinks < 32, "a natural number of blinks a minute, got %d" % blinks)
 
 
+func test_a_poked_belly_gives_way_and_wobbles_back() -> void:
+	var life := Life.new(1)
+	life.play(Gesture.when_poked[&"belly"])
+	var poses := _run(life, 3.0)
+	var most_pressed := 0.0
+	var least_pressed := 0.0
+	for pose in poses:
+		most_pressed = maxf(most_pressed, _value(pose, Pose.Channel.BELLY_PRESS))
+		least_pressed = minf(least_pressed, _value(pose, Pose.Channel.BELLY_PRESS))
+	check(most_pressed > 0.9, "pressed in by %.2f" % most_pressed)
+	check(least_pressed < -0.1, "swings out past its shape by %.2f" % least_pressed)
+	var at_last := _value(poses[-1], Pose.Channel.BELLY_PRESS)
+	check(absf(at_last) < 0.01, "and is itself again: %.3f" % at_last)
+
+
 func test_a_blink_closes_the_eyes_fully() -> void:
 	var most_closed := 0.0
 	for pose in _run(Life.new(1), 20.0):

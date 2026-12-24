@@ -90,6 +90,85 @@ static var all: Dictionary[StringName, Gesture] = {
 		Pose.Channel.SMILE: _keys([0.0, 0.0, 0.2, 0.7, 1.2, 0.7, 1.6, 0.0]),
 		Pose.Channel.SQUINT: _keys([0.0, 0.0, 0.2, 0.6, 1.2, 0.6, 1.6, 0.0]),
 	}),
+	&"huff": Gesture.new("Puffs itself up and turns away in a huff, then peeks back with one eye.", {
+		Pose.Channel.SQUASH: _keys([0.0, 0.0, 0.4, -0.1, 0.62, -0.1, 0.8, 0.07, 1.2, 0.0]),
+		Pose.Channel.BREATH: _keys([0.0, 0.0, 0.4, 1.0, 0.62, 1.0, 0.85, 0.0]),
+		Pose.Channel.MOUTH_ROUND: _keys([0.6, 0.0, 0.7, 0.7, 0.9, 0.6, 1.1, 0.0]),
+		Pose.Channel.HEAD_YAW: _keys([0.6, 0.0, 0.95, 0.85, 2.3, 0.85, 2.7, 0.35, 3.1, 0.35, 3.35, 0.8, 3.7, 0.8, 4.2, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.0, 0.0, 0.4, 0.15, 0.95, 0.38, 2.3, 0.38, 2.7, 0.12, 3.1, 0.12, 3.35, 0.38, 3.7, 0.38, 4.2, 0.0]),
+		Pose.Channel.BLINK_LEFT: _keys([0.65, 0.0, 0.85, 1.0, 2.35, 1.0, 2.6, 0.0, 3.1, 0.0, 3.25, 1.0, 3.7, 1.0, 4.0, 0.0]),
+		Pose.Channel.BLINK_RIGHT: _keys([0.65, 0.0, 0.85, 1.0, 3.7, 1.0, 4.0, 0.0]),
+		Pose.Channel.TAIL_LIFT: _keys([0.9, 0.0, 1.1, 0.7, 1.25, 0.0, 1.55, 0.7, 1.7, 0.0]),
+		Pose.Channel.TAIL_SWING: _keys([0.9, 0.0, 1.1, 0.5, 1.4, -0.4, 1.7, 0.4, 2.1, 0.0]),
+	}),
+}
+
+## What it does when it is clicked, by the spot. Something presses it for a
+## moment and lets go; the springs make the stuffing wobble after that.
+static var when_poked: Dictionary[StringName, Gesture] = {
+	&"head": Gesture.new("Is pushed down by the head, then looks up.", {
+		Pose.Channel.SQUASH: _keys([0.0, 0.0, 0.1, 0.13, 0.24, 0.13, 0.34, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.0, 0.0, 0.1, -0.35, 0.26, -0.35, 0.55, 0.26, 1.15, 0.22, 1.6, 0.0]),
+		Pose.Channel.BLINK_LEFT: _keys([0.0, 0.0, 0.08, 1.0, 0.3, 1.0, 0.45, 0.0]),
+		Pose.Channel.BLINK_RIGHT: _keys([0.0, 0.0, 0.08, 1.0, 0.3, 1.0, 0.45, 0.0]),
+		Pose.Channel.EAR_LEFT_BACK: _keys([0.0, 0.0, 0.1, 0.9, 0.28, 0.9, 0.4, 0.0]),
+		Pose.Channel.EAR_RIGHT_BACK: _keys([0.0, 0.0, 0.1, 0.9, 0.28, 0.9, 0.4, 0.0]),
+		Pose.Channel.BROWS_UP: _keys([0.35, 0.0, 0.55, 0.8, 1.1, 0.6, 1.5, 0.0]),
+		Pose.Channel.SMILE: _keys([0.45, 0.0, 0.75, 0.6, 1.3, 0.6, 1.8, 0.0]),
+	}),
+	&"belly": Gesture.new("Is squeezed in the belly and springs back.", {
+		Pose.Channel.BELLY_PRESS: _keys([0.0, 0.0, 0.1, 1.0, 0.26, 1.0, 0.34, 0.0]),
+		Pose.Channel.SQUASH: _keys([0.0, 0.0, 0.1, 0.08, 0.26, 0.08, 0.36, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.0, 0.0, 0.2, -0.3, 0.85, -0.3, 1.3, 0.0]),
+		Pose.Channel.ARM_LEFT_RAISE: _keys([0.0, 0.0, 0.14, 0.3, 0.4, 0.3, 0.8, 0.0]),
+		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.14, 0.3, 0.4, 0.3, 0.8, 0.0]),
+		Pose.Channel.BROWS_UP: _keys([0.0, 0.0, 0.1, 0.9, 0.5, 0.7, 1.0, 0.0]),
+		Pose.Channel.MOUTH_ROUND: _keys([0.0, 0.0, 0.1, 0.7, 0.35, 0.6, 0.6, 0.0]),
+		Pose.Channel.CHEEKS_UP: _keys([0.5, 0.0, 0.8, 0.6, 1.3, 0.6, 1.7, 0.0]),
+		Pose.Channel.SMILE: _keys([0.5, 0.0, 0.8, 0.8, 1.3, 0.8, 1.8, 0.0]),
+	}),
+	&"left paw": Gesture.new("Lifts the paw on the left and looks at it.", {
+		Pose.Channel.ARM_LEFT_RAISE: _keys([0.0, 0.0, 0.22, 1.2, 0.42, 0.95, 0.62, 1.15, 1.0, 1.05, 1.45, 0.0]),
+		Pose.Channel.LEAN: _keys([0.0, 0.0, 0.25, 0.04, 1.0, 0.04, 1.4, 0.0]),
+		Pose.Channel.HEAD_YAW: _keys([0.05, 0.0, 0.35, -0.3, 1.0, -0.3, 1.5, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.05, 0.0, 0.35, -0.22, 1.0, -0.22, 1.5, 0.0]),
+		Pose.Channel.HEAD_ROLL: _keys([0.1, 0.0, 0.45, -0.12, 1.0, -0.12, 1.5, 0.0]),
+		Pose.Channel.BROWS_UP: _keys([0.0, 0.0, 0.2, 0.7, 0.9, 0.5, 1.4, 0.0]),
+		Pose.Channel.SMILE: _keys([0.3, 0.0, 0.6, 0.6, 1.2, 0.6, 1.7, 0.0]),
+	}),
+	&"right paw": Gesture.new("Lifts the paw on the right and looks at it.", {
+		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.22, 1.2, 0.42, 0.95, 0.62, 1.15, 1.0, 1.05, 1.45, 0.0]),
+		Pose.Channel.LEAN: _keys([0.0, 0.0, 0.25, -0.04, 1.0, -0.04, 1.4, 0.0]),
+		Pose.Channel.HEAD_YAW: _keys([0.05, 0.0, 0.35, 0.3, 1.0, 0.3, 1.5, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.05, 0.0, 0.35, -0.22, 1.0, -0.22, 1.5, 0.0]),
+		Pose.Channel.HEAD_ROLL: _keys([0.1, 0.0, 0.45, 0.12, 1.0, 0.12, 1.5, 0.0]),
+		Pose.Channel.BROWS_UP: _keys([0.0, 0.0, 0.2, 0.7, 0.9, 0.5, 1.4, 0.0]),
+		Pose.Channel.SMILE: _keys([0.3, 0.0, 0.6, 0.6, 1.2, 0.6, 1.7, 0.0]),
+	}),
+	&"left foot": Gesture.new("Wiggles the foot on the left, which tickles.", {
+		Pose.Channel.FOOT_LEFT_UP: _keys([0.0, 0.0, 0.14, 1.0, 0.32, 0.45, 0.5, 1.0, 0.68, 0.45, 0.86, 0.9, 1.25, 0.0]),
+		Pose.Channel.HEAD_YAW: _keys([0.05, 0.0, 0.35, -0.35, 0.9, -0.35, 1.4, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.05, 0.0, 0.35, -0.25, 0.9, -0.25, 1.4, 0.0]),
+		Pose.Channel.SQUINT: _keys([0.1, 0.0, 0.3, 0.7, 0.9, 0.7, 1.3, 0.0]),
+		Pose.Channel.CHEEKS_UP: _keys([0.1, 0.0, 0.3, 0.6, 0.9, 0.6, 1.3, 0.0]),
+		Pose.Channel.SMILE: _keys([0.1, 0.0, 0.3, 0.8, 1.0, 0.8, 1.5, 0.0]),
+	}),
+	&"right foot": Gesture.new("Wiggles the foot on the right, which tickles.", {
+		Pose.Channel.FOOT_RIGHT_UP: _keys([0.0, 0.0, 0.14, 1.0, 0.32, 0.45, 0.5, 1.0, 0.68, 0.45, 0.86, 0.9, 1.25, 0.0]),
+		Pose.Channel.HEAD_YAW: _keys([0.05, 0.0, 0.35, 0.35, 0.9, 0.35, 1.4, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.05, 0.0, 0.35, -0.25, 0.9, -0.25, 1.4, 0.0]),
+		Pose.Channel.SQUINT: _keys([0.1, 0.0, 0.3, 0.7, 0.9, 0.7, 1.3, 0.0]),
+		Pose.Channel.CHEEKS_UP: _keys([0.1, 0.0, 0.3, 0.6, 0.9, 0.6, 1.3, 0.0]),
+		Pose.Channel.SMILE: _keys([0.1, 0.0, 0.3, 0.8, 1.0, 0.8, 1.5, 0.0]),
+	}),
+	&"tail": Gesture.new("Flicks its tail away and looks what that was.", {
+		Pose.Channel.TAIL_LIFT: _keys([0.0, 0.0, 0.15, 1.0, 0.45, 0.6, 0.9, 0.0]),
+		Pose.Channel.TAIL_SWING: _keys([0.0, 0.0, 0.18, 1.0, 0.5, -0.5, 0.8, 0.4, 1.2, 0.0]),
+		Pose.Channel.HEAD_YAW: _keys([0.1, 0.0, 0.45, 0.5, 1.1, 0.5, 1.6, 0.0]),
+		Pose.Channel.HEAD_PITCH: _keys([0.1, 0.0, 0.45, -0.2, 1.1, -0.2, 1.6, 0.0]),
+		Pose.Channel.EAR_RIGHT_BACK: _keys([0.0, 0.0, 0.12, 0.7, 0.5, 0.5, 0.9, 0.0]),
+		Pose.Channel.BROWS_UP: _keys([0.05, 0.0, 0.3, 0.8, 1.0, 0.6, 1.5, 0.0]),
+	}),
 }
 
 var description: String

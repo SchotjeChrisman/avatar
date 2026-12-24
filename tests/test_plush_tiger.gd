@@ -30,6 +30,57 @@ func test_moods_and_gestures_stay_above_ground_and_in_the_window() -> void:
 	_tiger.free()
 
 
+func test_pokes_stay_above_ground_and_in_the_window() -> void:
+	_place_tiger()
+	for mood: StringName in [Mood.CALM, &"excited", Mood.ASLEEP]:
+		for spot in Gesture.when_poked:
+			var life := _settled_life(mood)
+			life.play(Gesture.when_poked[spot])
+			_watch(life, Gesture.when_poked[spot].duration, "poked %s while %s" % [spot, mood])
+	_tiger.free()
+
+
+func test_every_spot_that_can_be_poked_has_an_answer() -> void:
+	check(PlushTiger.SPOTS.keys() == Gesture.when_poked.keys(), "the same spots")
+
+
+## Places in the window as it is at the normal size.
+func test_a_click_pokes_the_part_under_it() -> void:
+	_place_tiger()
+	_show({})
+	var window := SubViewport.new()
+	window.size = Vector2i(500, 720)
+	_tiger.get_parent().add_child(window)
+	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()
+	var camera: Camera3D = main.get_node("Camera")
+	camera.owner = null
+	camera.reparent(window, false)
+	main.free()
+	for place: Array in [
+		[Vector2(250, 290), &"head"], [Vector2(165, 385), &"head"], [Vector2(310, 285), &"head"], [Vector2(250, 440), &"head"],
+		[Vector2(250, 500), &"belly"], [Vector2(250, 620), &"belly"],
+		[Vector2(200, 560), &"left paw"], [Vector2(210, 680), &"left paw"], [Vector2(290, 680), &"right paw"],
+		[Vector2(120, 675), &"left foot"], [Vector2(375, 675), &"right foot"], [Vector2(430, 660), &"tail"],
+	]:
+		var at: Vector2 = place[0]
+		var expected: StringName = place[1]
+		var spot := _tiger.spot_at(at, camera)
+		check(spot == expected, "%s is the %s, got %s" % [at, expected, spot])
+	window.free()
+	_tiger.free()
+
+
+func test_a_lifted_foot_goes_up_on_its_own_side() -> void:
+	_place_tiger()
+	_show({})
+	var other := _place_of("hind_leg_paw_L")
+	var before := _place_of("hind_leg_paw_R").y
+	_show({Pose.Channel.FOOT_LEFT_UP: 1.0})
+	check(_place_of("hind_leg_paw_R").y > before + 0.05, "the foot on the viewer's left goes up")
+	check(_place_of("hind_leg_paw_L").is_equal_approx(other), "the other stays")
+	_tiger.free()
+
+
 func test_falling_asleep_and_waking_stay_above_ground_and_in_the_window() -> void:
 	_place_tiger()
 	for gesture in Gesture.all:
@@ -178,6 +229,16 @@ func test_the_belly_fills_out_when_the_paws_are_up() -> void:
 	check(raised > 1.2 * sitting, "the belly is wider")
 	var head := _skeleton.get_bone_global_pose(_skeleton.find_bone("head")).basis.get_scale()
 	check(head.is_equal_approx(Vector3.ONE), "the head keeps its size: %s" % head)
+	_tiger.free()
+
+
+func test_a_pressed_belly_gets_flatter_and_wider() -> void:
+	_place_tiger()
+	_show({})
+	var before := _skeleton.get_bone_pose_scale(_skeleton.find_bone("spine_1"))
+	_show({Pose.Channel.BELLY_PRESS: 1.0})
+	var pressed := _skeleton.get_bone_pose_scale(_skeleton.find_bone("spine_1"))
+	check(pressed.z < 0.8 * before.z and pressed.x > 1.1 * before.x, "from %s to %s" % [before, pressed])
 	_tiger.free()
 
 

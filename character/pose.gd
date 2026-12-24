@@ -32,10 +32,14 @@ enum Channel {
 	LEAN,
 	ARM_LEFT_RAISE,
 	ARM_RIGHT_RAISE,
+	FOOT_LEFT_UP,
+	FOOT_RIGHT_UP,
 	TAIL_SWING,
 	TAIL_LIFT,
 	# Squash is the part of its height the body loses, negative is a stretch.
 	SQUASH,
+	# How far the belly is pressed in, from 0 to 1; negative bulges out.
+	BELLY_PRESS,
 	# Height above the ground, in units of the model.
 	HOP,
 	# On its way over the screen, which is not sprung: from sitting to standing

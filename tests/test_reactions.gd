@@ -9,7 +9,7 @@ var _reactions: Reactions
 
 func _start() -> void:
 	_life = Life.new(1)
-	_reactions = Reactions.new(_life, 1)
+	_reactions = Reactions.new(_life)
 
 
 func _wait(seconds: float, distance := FAR, is_left_alone := false) -> void:
@@ -38,27 +38,62 @@ func test_it_greets_a_cursor_that_comes_near_but_not_every_time() -> void:
 	check(_life.is_playing(), "again after a while")
 
 
-func test_a_click_gets_a_reply() -> void:
+func test_a_poke_gets_a_reply() -> void:
 	_start()
-	_reactions.click()
+	_reactions.poke(&"belly")
 	check(_life.is_playing(), "a gesture")
 	check(_reactions.mood() == &"", "and no bad mood")
 
 
-func test_too_many_clicks_make_it_grumpy_for_a_while() -> void:
+func test_every_spot_moves_its_own_part() -> void:
+	var parts: Dictionary[StringName, Pose.Channel] = {
+		&"head": Pose.Channel.EAR_LEFT_BACK, &"belly": Pose.Channel.BELLY_PRESS,
+		&"left paw": Pose.Channel.ARM_LEFT_RAISE, &"right paw": Pose.Channel.ARM_RIGHT_RAISE,
+		&"left foot": Pose.Channel.FOOT_LEFT_UP, &"right foot": Pose.Channel.FOOT_RIGHT_UP,
+		&"tail": Pose.Channel.TAIL_LIFT,
+	}
+	for spot in parts:
+		_start()
+		_reactions.poke(spot)
+		var pose := _pose_after(0.25)
+		for other in parts:
+			var is_moved := pose.values[parts[other]] > 0.4
+			check(is_moved == (other == spot), "poked %s: moves %s is %s" % [spot, other, is_moved])
+
+
+func test_annoyed_it_turns_away_with_its_eyes_shut_and_peeks_back() -> void:
 	_start()
-	for click in 5:
-		_reactions.click()
+	for poke in 5:
+		_reactions.poke(&"belly")
+	var away := _pose_after(1.8).values
+	check(away[Pose.Channel.HEAD_YAW] > 0.6 and away[Pose.Channel.BLINK_LEFT] > 0.9, "turned away, eyes shut")
+	var peeking := _pose_after(1.1).values
+	check(peeking[Pose.Channel.BLINK_LEFT] < 0.2 and peeking[Pose.Channel.BLINK_RIGHT] > 0.9, "peeks with one eye")
+
+
+func _pose_after(seconds: float) -> Pose:
+	var pose: Pose
+	for frame in roundi(seconds / FRAME):
+		_reactions.advance(FRAME, FAR, false)
+		pose = _life.advance(FRAME)
+	return pose
+
+
+func test_too_many_pokes_make_it_grumpy_for_a_while() -> void:
+	_start()
+	for poke in 5:
+		_reactions.poke(&"belly")
 		_wait(0.2)
 	check(_reactions.mood() == &"grumpy", "grumpy, got '%s'" % _reactions.mood())
+	check(_life.is_playing(), "and shows it")
 	_wait(5.0)
 	check(_reactions.mood() == &"", "and over it")
 
 
-func test_slow_clicks_do_not_annoy_it() -> void:
+func test_slow_pokes_do_not_annoy_it() -> void:
 	_start()
-	for click in 12:
-		_reactions.click()
+	for poke in 12:
+		_reactions.poke(&"belly")
 		_wait(1.0)
 	check(_reactions.mood() == &"", "still friendly")
 
@@ -100,11 +135,12 @@ func test_left_alone_it_falls_asleep_and_wakes_when_someone_returns() -> void:
 
 func test_grumpy_it_does_not_play_along() -> void:
 	_start()
-	for click in 5:
-		_reactions.click()
-	_wait(2.0)
-	_reactions.click()
-	check(not _life.is_playing(), "no reply to a click")
+	for poke in 5:
+		_reactions.poke(&"belly")
+	_life.play(Gesture.all[&"nod"])
+	_wait(Gesture.all[&"nod"].duration + 0.1)
+	_reactions.poke(&"belly")
+	check(not _life.is_playing(), "no reply to a poke")
 
 
 func test_a_greeting_does_not_interrupt() -> void:

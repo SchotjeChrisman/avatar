@@ -26,7 +26,10 @@ func _ready() -> void:
 		await _film_prance()
 	for gesture in Gesture.all:
 		if wanted.is_empty() or gesture in wanted:
-			await _film_gesture(gesture)
+			await _film_gesture(gesture, Gesture.all[gesture])
+	for spot in Gesture.when_poked:
+		if wanted.is_empty() or "pokes" in wanted or spot in wanted:
+			await _film_gesture(spot, Gesture.when_poked[spot])
 	if _clipped.is_empty():
 		print("ok    every pose fits in the window")
 	else:
@@ -77,13 +80,13 @@ func _film_prance() -> void:
 	_save(pictures, "prance")
 
 
-func _film_gesture(gesture: StringName) -> void:
+func _film_gesture(gesture_name: StringName, gesture: Gesture) -> void:
 	var life := Life.new(1)
-	var pictures: Array[Image] = [await _picture_after(life, SECONDS_TO_SETTLE, gesture)]
-	life.play(Gesture.all[gesture])
+	var pictures: Array[Image] = [await _picture_after(life, SECONDS_TO_SETTLE, gesture_name)]
+	life.play(gesture)
 	for picture in COLUMNS * 2 - 1:
-		pictures.append(await _picture_after(life, Gesture.all[gesture].duration / (COLUMNS * 2 - 2), gesture))
-	_save(pictures, gesture)
+		pictures.append(await _picture_after(life, gesture.duration / (COLUMNS * 2 - 2), gesture_name))
+	_save(pictures, gesture_name)
 
 
 func _picture_after(life: Life, seconds: float, what: StringName) -> Image:

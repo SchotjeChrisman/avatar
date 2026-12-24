@@ -6,6 +6,7 @@ import time
 from live_avatar import LiveAvatar
 
 CHEST = (300, 520)
+SPOTS = {"head": (350, 330), "belly": (350, 510), "right foot": (475, 675)}
 # Longer than it takes to come in, or it is drowsy before the first click.
 SLEEP_AFTER_SECONDS = 9
 
@@ -16,6 +17,11 @@ def reacts_with(mood, seconds, claim, after):
 
 avatar = LiveAvatar(sys.argv[1], [f"--sleep-after={SLEEP_AFTER_SECONDS}"])
 avatar.report(avatar.arrives(), "it starts")
+
+for spot, place in SPOTS.items():
+    mark = len(avatar.log())
+    avatar.point("move", *place, "wait", 200, "click")
+    avatar.report(avatar.wait_for_log(f"poked: {spot}", 3, mark), f"a click there pokes the {spot}")
 
 mark = len(avatar.log())
 avatar.point("move", *CHEST, "wait", 200, *(["click", "wait", 150] * 5))

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Photographs every mood and films every gesture into contact sheets, to judge
 # the movement without a display. The sheets land in build/film/.
-# Usage: dev/run.sh dev/film.sh [moods|sleep|prance|GESTURE]...
+# Usage: dev/run.sh dev/film.sh [moods|sleep|prance|pokes|SPOT|GESTURE]...
 set -eu
 . dev/headless_desktop.sh
 mkdir -p build/film

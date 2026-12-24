@@ -54,7 +54,14 @@ avatar.report((width, height) == (625, 900), f"Bigger makes it bigger ({width}x{
 avatar.picture("bigger")
 avatar.wait_for_fits(2)
 
-# Everything in the window is a quarter larger now. The menu is still open.
+# Everything in the window is a quarter larger now. The menu is still open, and
+# the first click closes it.
+BELLY = (x + round(250 * 1.25), y + round(520 * 1.25))
+click(*BELLY)
+mark = len(avatar.log())
+click(*BELLY)
+avatar.report(avatar.wait_for_log("poked: belly", 3, mark), "a click finds the belly at another size")
+avatar.report(open_menu(x + round(244 * 1.25), y + round(520 * 1.25)), "the menu opens again")
 click(x + round(244 * 1.25), y + round(HIDE * 1.25))
 avatar.report(avatar.is_hidden("hidden"), "Hide hides it")
 code, text = avatar.command("show")

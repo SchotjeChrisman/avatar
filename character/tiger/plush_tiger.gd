@@ -44,6 +44,18 @@ const SHAPES_FOR_OPEN_EYES: Array[Pose.Channel] = [
 	Pose.Channel.CHEEKS_UP,
 ]
 
+## The spots that can be poked, each as a line along some bones. Not packed
+## arrays: Godot 4.8 loses the names in those and crashes.
+const SPOTS: Dictionary[StringName, Array] = {
+	&"head": ["ear_1_L", "head", "ear_1_R"],
+	&"belly": ["spine_3", "spine_1", "hips"],
+	&"left paw": ["front_leg_2_R", "front_leg_3_R", "front_leg_paw_R"],
+	&"right paw": ["front_leg_2_L", "front_leg_3_L", "front_leg_paw_L"],
+	&"left foot": ["hind_leg_2_R", "hind_leg_3_R", "hind_leg_paw_R"],
+	&"right foot": ["hind_leg_2_L", "hind_leg_3_L", "hind_leg_paw_L"],
+	&"tail": ["tail_6", "tail_7", "tail_8"],
+}
+
 const NECK_SHARE_OF_TURN := 0.4
 ## A mood, a gesture and a look aside together never turn the head farther.
 const FARTHEST_YAW := 1.1
@@ -55,6 +67,9 @@ const LEGS_FOLD_UNDER := 0.22
 const CHEST_SWELL := 0.025
 ## Raised front legs leave a narrow waist behind, so the belly fills out.
 const BELLY_WIDENS := 0.35
+## Pressed in, the belly loses depth and its stuffing goes to the sides.
+const BELLY_GIVES_WAY := 0.3
+const STUFFING_TO_THE_SIDES := 0.22
 ## The model allows 60, but then the ears disappear behind the head.
 const EARS_FARTHEST_BACK := deg_to_rad(42.0)
 ## The raise in a pose that brings a paw all the way up.
@@ -108,6 +123,7 @@ const STEPS_FROM := 0.25
 const LONGEST_STEP_IN_A_FRAME := 0.5
 ## On four legs it carries its tail upright, from the second bone on.
 const TAIL_UPRIGHT := 1.1
+const KNEE_SHARE_OF_LIFT := 0.4
 const TAIL_BONES := 8
 const TAIL_SWING := 0.5
 const TAIL_LIFT := 0.9
@@ -227,6 +243,26 @@ func eyes_place() -> Vector3:
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_head) * _between_the_eyes
 
 
+## The spot that is closest to a place on the screen.
+func spot_at(place: Vector2, camera: Camera3D) -> StringName:
+	var closest: StringName = &""
+	var shortest := INF
+	for spot in SPOTS:
+		var joints := PackedVector2Array()
+		for bone_name: String in SPOTS[spot]:
+			joints.append(camera.unproject_position(_bone_place(bone_name)))
+		for index in range(1, joints.size()):
+			var nearest := Geometry2D.get_closest_point_to_segment(place, joints[index - 1], joints[index])
+			if place.distance_to(nearest) < shortest:
+				shortest = place.distance_to(nearest)
+				closest = spot
+	return closest
+
+
+func _bone_place(bone_name: String) -> Vector3:
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone(bone_name)).origin
+
+
 func apply(pose: Pose) -> void:
 	var value := pose.values
 	var height := 1.0 - value[Pose.Channel.SQUASH]
@@ -237,7 +273,7 @@ func apply(pose: Pose) -> void:
 	_model.position.y = value[Pose.Channel.HOP] + LEGS_FOLD_UNDER * sin(lying * PI)
 	_model.rotation.z = -value[Pose.Channel.LEAN]
 	_model.scale = Vector3(width, height, width)
-	# It lies on its front legs, so then they cannot be raised.
+	# It lies on its legs, so then they cannot be raised.
 	var can_raise := 1.0 - smoothstep(0.0, LEGS_DOWN_BY, lying)
 	var left_raised := can_raise * clampf(value[Pose.Channel.ARM_LEFT_RAISE] / HIGHEST_RAISE, 0.0, 1.0)
 	var right_raised := can_raise * clampf(value[Pose.Channel.ARM_RIGHT_RAISE] / HIGHEST_RAISE, 0.0, 1.0)
@@ -247,10 +283,12 @@ func apply(pose: Pose) -> void:
 	_model.position.x = ground.origin.x
 	_model.position.z = ground.origin.z
 	_model.rotation.y = value[Pose.Channel.HEADING]
-	_fill_torso(value[Pose.Channel.BREATH], maxf(left_raised, right_raised))
+	_fill_torso(value[Pose.Channel.BREATH], maxf(left_raised, right_raised), value[Pose.Channel.BELLY_PRESS])
 	_turn_head(value)
 	_apply_side("R", -1.0, left_raised, value[Pose.Channel.EAR_LEFT_BACK])
 	_apply_side("L", 1.0, right_raised, value[Pose.Channel.EAR_RIGHT_BACK])
+	_lift_foot("R", can_raise * value[Pose.Channel.FOOT_LEFT_UP])
+	_lift_foot("L", can_raise * value[Pose.Channel.FOOT_RIGHT_UP])
 	_apply_tail(value[Pose.Channel.TAIL_SWING], value[Pose.Channel.TAIL_LIFT], standing)
 	_apply_face(value)
 
@@ -391,9 +429,9 @@ func _soften_reach(reach: float) -> float:
 
 
 ## A scaled bone takes the next one along, which therefore undoes it.
-func _fill_torso(breath: float, legs_raised: float) -> void:
+func _fill_torso(breath: float, legs_raised: float, press: float) -> void:
 	var chest := Vector3.ONE * (1.0 + CHEST_SWELL * breath)
-	var belly := Vector3(1.0 + BELLY_WIDENS * legs_raised, 1.0, 1.0)
+	var belly := Vector3(1.0 + BELLY_WIDENS * legs_raised + STUFFING_TO_THE_SIDES * press, 1.0, 1.0 - BELLY_GIVES_WAY * press)
 	_skeleton.set_bone_pose_scale(_belly, belly)
 	_skeleton.set_bone_pose_scale(_chest, chest)
 	_skeleton.set_bone_pose_scale(_above_chest, Vector3.ONE / (belly * chest))
@@ -422,6 +460,12 @@ func _apply_side(side: String, outwards: float, raised: float, ear_back: float) 
 	var ear := _skeleton.find_bone("ear_1_" + side)
 	var fold := Quaternion(Vector3.RIGHT, -EARS_FARTHEST_BACK * ear_back)
 	_skeleton.set_bone_pose_rotation(ear, _skeleton.get_bone_pose_rotation(ear) * fold)
+
+
+func _lift_foot(side: String, angle: float) -> void:
+	var lift := maxf(angle, 0.0)
+	_turn(_skeleton.find_bone("hind_leg_2_" + side), Quaternion(Vector3.LEFT, KNEE_SHARE_OF_LIFT * lift))
+	_turn(_skeleton.find_bone("hind_leg_paw_" + side), Quaternion(Vector3.LEFT, (1.0 - KNEE_SHARE_OF_LIFT) * lift))
 
 
 ## Each bone bends a little, the tip ends up turned by all of them together.
