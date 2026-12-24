@@ -17,7 +17,8 @@ SOCKET = Path(os.environ["XDG_RUNTIME_DIR"]) / "avatar" / "avatar.sock"
 PAPER = (255, 253, 248)
 BUBBLE_BOTTOM = 236
 BUTTON = (241, 231, 217)
-LONGEST_TEXT = "Wide words WWWWWWW and more of them fill the bubble up to its very end. " * 4
+LONGEST_TEXT = "The deployment has finished, but two of the forty checks took longer than they did yesterday. " * 4
+TIGER_LEFT, TIGER_RIGHT = 88, 434
 
 
 def run(*arguments):
@@ -122,9 +123,9 @@ mark = len(avatar.log())
 question = start("ask", LONGEST_TEXT[:250], "--from", "W" * 30, *[word for letter in "ABCD" for word in ("--option", letter + "W" * 23)])
 is_ready(mark)
 picture = avatar.picture("longest")
-paper = places_of(PAPER, picture)
+paper = [place for place in places_of(PAPER, picture) if place[1] < BUBBLE_BOTTOM]
 top, left, right = min(y for _, y in paper), min(x for x, _ in paper), max(x for x, _ in paper)
-avatar.report(top > 0 and left > 0 and right < 498, f"the longest question fits the window (from {left},{top} to {right})")
+avatar.report(0 < top < 80 and left >= TIGER_LEFT and right <= TIGER_RIGHT, f"the longest question is no wider than the tiger (from {left},{top} to {right})")
 run("clear")
 
 mark = len(avatar.log())

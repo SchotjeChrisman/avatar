@@ -41,13 +41,14 @@ func test_text_is_cut_into_short_pieces_at_good_places() -> void:
 		check(piece[0] == "\u0E19" or piece[0] == "\u0E17", "a Thai vowel stays with its letter")
 
 
+## Without a font for them these are boxes, which never get smaller.
 func test_real_languages_and_emoji_can_be_shown() -> void:
 	_start()
 	var family := "\U01F468\U01F3FD\u200D\U01F469\U01F3FD\u200D\U01F467\U01F3FD\u200D\U01F466\U01F3FD"
 	var texts: Dictionary[String, String] = {
 		"emoji": family.repeat(20),
 		"Burmese": "\u1019\u103C\u1014\u103A\u1019\u102C\u1005\u102C".repeat(30),
-		"Thai": "\u0E19\u0E49\u0E33\u0E17\u0E35\u0E48".repeat(41),
+		"Thai": "\u0E19\u0E49\u0E33\u0E17\u0E35\u0E48".repeat(38),
 		"Khmer": "\u1780\u17BE\u178F\u17C4".repeat(62),
 		"Tamil": "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BC1 ".repeat(35),
 		"Hindi": "\u0915\u094D\u0937\u0924\u094D\u0930\u093F\u092F ".repeat(27),
@@ -67,6 +68,13 @@ func test_a_text_that_would_run_off_the_window_has_no_room() -> void:
 	check(_bubble.has_room_for(_question("one\ntwo\nthree", wide_options)), "three lines above four rows of options")
 	check(not _bubble.has_room_for(_question("a\n".repeat(9) + "b", wide_options)), "ten lines above four rows of options")
 	check(not _bubble.has_room_for(_question("Delete all?" + "\n".repeat(230) + ".", ["Yes", "No"])), "a question pushed out of sight")
+
+
+func test_the_bubble_is_never_wider_than_the_tiger() -> void:
+	_start()
+	for letter: String in ["W", "\u6F22"]:
+		_bubble.present(_question("Ok?", [letter.repeat(24), "No"]))
+		check(_bubble.position.x >= SpeechBubble.TIGER_LEFT and _bubble.get_rect().end.x <= SpeechBubble.TIGER_RIGHT, "%s: %s" % [letter, _bubble.get_rect()])
 
 
 func test_the_bubble_is_as_large_as_its_text() -> void:

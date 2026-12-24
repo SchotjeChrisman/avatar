@@ -6,7 +6,11 @@ extends PanelContainer
 signal answered(message: Message, option: int)
 signal dismissed(message: Message)
 
-const LARGEST := Vector2(460.0, 216.0)
+## How far the tiger reaches to the left and right, in logical pixels of the
+## window. The bubble stays between, so it is on screen wherever the tiger is.
+const TIGER_LEFT := 88.0
+const TIGER_RIGHT := 434.0
+const LARGEST := Vector2(TIGER_RIGHT - TIGER_LEFT, 216.0)
 const SMALLEST_WIDTH := 120.0
 const TAIL := Vector2(22.0, 14.0)
 const LARGEST_FONT := 17
@@ -59,7 +63,7 @@ func has_room_for(message: Message) -> bool:
 	trial.visible = true
 	trial._fill(message)
 	trial._apply_size(SMALLEST_FONT)
-	var has_room := trial.get_combined_minimum_size().y <= LARGEST.y
+	var has_room := trial._is_small_enough()
 	trial.free()
 	return has_room
 
@@ -76,10 +80,10 @@ func present(message: Message) -> void:
 	_fill(message)
 	for font_size in range(LARGEST_FONT, SMALLEST_FONT - 1, -1):
 		_apply_size(font_size)
-		if get_combined_minimum_size().y <= LARGEST.y:
+		if _is_small_enough():
 			break
 	reset_size()
-	position = Vector2(clampf(anchor.x - size.x / 2.0, 8.0, 492.0 - size.x), anchor.y - TAIL.y - size.y)
+	position = Vector2(clampf(anchor.x - size.x / 2.0, TIGER_LEFT, TIGER_RIGHT - size.x), anchor.y - TAIL.y - size.y)
 	queue_redraw()
 
 
@@ -93,6 +97,11 @@ func _fill(message: Message) -> void:
 func _apply_size(font_size: int) -> void:
 	_apply_style(font_size)
 	_fit_width(font_size)
+
+
+func _is_small_enough() -> bool:
+	var needed := get_combined_minimum_size()
+	return needed.x <= LARGEST.x and needed.y <= LARGEST.y
 
 
 func _process(delta: float) -> void:
