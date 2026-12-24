@@ -232,7 +232,7 @@ func _on_clicked(place: Vector2) -> void:
 
 func _on_dragged() -> void:
 	if _prance.is_here():
-		DisplayServer.window_start_drag()
+		_desktop.start_drag()
 
 
 ## On its way, the window is not at the place that has to be remembered.

@@ -45,6 +45,16 @@ func is_refreshing_window_corner() -> bool:
 @abstract func move_window(corner: Vector2) -> void
 
 
+## Lets the person drag the window along with the pointer.
+func start_drag() -> void:
+	get_window().start_drag()
+
+
+## Whether it may be the person who moved the window, and not the system.
+func may_be_moved_by_person() -> bool:
+	return true
+
+
 ## How often the person pressed their hide key since the last call.
 func hide_key_presses() -> int:
 	return 0

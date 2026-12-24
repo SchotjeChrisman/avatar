@@ -89,7 +89,8 @@ func _read_answers() -> void:
 	if _screens_request != null and _screens_request.is_done():
 		_read_screens(_screens_request.reply)
 		_screens_request = null
-	if _windows_request != null and _windows_request.is_done():
+	# Not before the screens: those tell whether Hyprland had to move the window.
+	if _windows_request != null and _windows_request.is_done() and _screens_request == null:
 		_read_windows(_windows_request.reply)
 		_is_refreshing = false
 		_windows_request = null

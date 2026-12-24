@@ -2,8 +2,11 @@ class_name MacDesktop
 extends Desktop
 
 const SECONDS_BETWEEN_LOOKS := 0.5
+## The last bit of a drag may be reported after the button is up.
+const SECONDS_AFTER_DRAG := 0.5
 
 var _seconds_to_look := 0.0
+var _seconds_of_drag_left := 0.0
 
 
 func _ready() -> void:
@@ -14,6 +17,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	cursor = Vector2(DisplayServer.mouse_get_position()) / pixels_per_logical_pixel()
 	window_corner = Vector2(get_window().position) / pixels_per_logical_pixel()
+	_watch_drag(delta, DisplayServer.mouse_get_button_state() & MOUSE_BUTTON_MASK_LEFT != 0)
 	_seconds_to_look -= delta
 	if _seconds_to_look <= 0.0:
 		_seconds_to_look = SECONDS_BETWEEN_LOOKS
@@ -33,6 +37,25 @@ func place_window(corner: Vector2, size: Vector2) -> void:
 
 func move_window(corner: Vector2) -> void:
 	get_window().position = Vector2i((corner * pixels_per_logical_pixel()).round())
+
+
+func start_drag() -> void:
+	super()
+	_seconds_of_drag_left = SECONDS_AFTER_DRAG
+
+
+## macOS moves windows itself when screens come and go, as they do around
+## locking and sleeping.
+func may_be_moved_by_person() -> bool:
+	return _seconds_of_drag_left > 0.0
+
+
+## A drag lasts until the button is up, also when the hand rests.
+func _watch_drag(delta: float, is_button_down: bool) -> void:
+	if may_be_moved_by_person() and is_button_down:
+		_seconds_of_drag_left = SECONDS_AFTER_DRAG
+	else:
+		_seconds_of_drag_left -= delta
 
 
 func hide_key_presses() -> int:

@@ -85,6 +85,11 @@ avatar.report(code == 0, f"it can look at a place ({text!r})")
 
 hyprland.corner = [640, 300]
 time.sleep(2)
+hyprland.screens, hyprland.corner = [(0, 0, 1280, 1100)], [390, 190]
+time.sleep(2)
+hyprland.screens, hyprland.corner = [(0, 0, 1920, 1200)], [390, 190]
+time.sleep(2)
+avatar.report(hyprland.corner == [640, 300], f"moved by the system when the screen went and came, it goes back to its place ({hyprland.corner})")
 avatar.process.terminate()
 avatar.process.wait(10)
 (avatar.output / "first-run.log").write_text(avatar.log())

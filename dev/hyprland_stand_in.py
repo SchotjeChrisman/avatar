@@ -19,6 +19,7 @@ class HyprlandStandIn:
         self.cursor = [1100, 400]
         self.corner = [100, 0]
         self.size = [500, 720]
+        self.screens = [(0, 0, 1920, 1200)]
         self.other_window_fullscreen = 0
         self.seconds_to_answer = 0
         self.heard = set()
@@ -54,7 +55,10 @@ class HyprlandStandIn:
         workspace = {"id": 1, "name": "1"}
         return {
             "cursorpos": f"{self.cursor[0]}, {self.cursor[1]}",
-            "j/monitors": json.dumps([{"id": 0, "x": 0, "y": 0, "width": 1920, "height": 1200, "scale": 1.0, "transform": 0, "activeWorkspace": workspace}]),
+            "j/monitors": json.dumps([
+                {"id": index, "x": x, "y": y, "width": width, "height": height, "scale": 1.0, "transform": 0, "activeWorkspace": workspace}
+                for index, (x, y, width, height) in enumerate(self.screens)
+            ]),
             "j/clients": json.dumps([
                 {"at": self.corner, "size": self.size, "pid": self.avatar_pid, "monitor": 0, "workspace": workspace, "fullscreen": 0},
                 {"at": [0, 0], "size": [1920, 1200], "pid": 1, "monitor": 0, "workspace": workspace, "fullscreen": self.other_window_fullscreen},
