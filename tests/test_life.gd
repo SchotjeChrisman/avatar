@@ -157,7 +157,7 @@ func test_left_to_itself_every_part_moves() -> void:
 	check(_range_of(poses, Pose.Channel.EAR_RIGHT_BACK) > 0.3, "the right ear twitches")
 	check(_range_of(poses, Pose.Channel.TAIL_SWING) > 0.3, "the tail swishes")
 	check(_range_of(poses, Pose.Channel.HEAD_ROLL) > 0.25, "the head tilts")
-	check(_range_of(poses, Pose.Channel.SQUASH) > 0.1, "the body squashes")
+	check(_range_of(poses, Pose.Channel.LEAN) < 0.01, "but it does not rock from side to side")
 	check(_range_of(poses.slice(0, 600), Pose.Channel.HEAD_ROLL) > 0.03, "the head sways between gestures")
 
 

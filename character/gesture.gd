@@ -79,10 +79,6 @@ static var all: Dictionary[StringName, Gesture] = {
 		Pose.Channel.HEAD_ROLL: _keys([0.0, 0.0, 0.5, 0.3, 1.6, 0.3, 2.2, 0.0]),
 		Pose.Channel.BROWS_UP: _keys([0.0, 0.0, 0.4, 0.5, 1.6, 0.5, 2.1, 0.0]),
 	}),
-	&"settle": Gesture.new("Shuffles and sinks into a comfortable seat.", {
-		Pose.Channel.SQUASH: _keys([0.0, 0.0, 0.35, -0.06, 0.8, 0.12, 1.2, 0.05, 1.8, 0.0]),
-		Pose.Channel.LEAN: _keys([0.0, 0.0, 0.35, 0.07, 0.8, -0.07, 1.2, 0.0]),
-	}),
 	&"wiggle": Gesture.new("Wiggles happily from side to side.", {
 		Pose.Channel.LEAN: _keys([0.0, 0.0, 0.2, 0.13, 0.5, -0.13, 0.8, 0.13, 1.1, -0.13, 1.4, 0.0]),
 		Pose.Channel.TAIL_SWING: _keys([0.0, 0.0, 0.2, -0.5, 0.5, 0.5, 0.8, -0.5, 1.1, 0.5, 1.4, 0.0]),

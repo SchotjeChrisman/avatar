@@ -20,7 +20,7 @@ const LIVELY_FACE_SPEED := 0.12
 const FACE_CHANNELS: Array[Pose.Channel] = [
 	Pose.Channel.HEAD_YAW, Pose.Channel.HEAD_PITCH, Pose.Channel.HEAD_ROLL,
 ]
-const IDLE_GESTURES: Array[StringName] = [&"tilt-head", &"settle", &"look-around"]
+const IDLE_GESTURES: Array[StringName] = [&"tilt-head", &"look-around"]
 ## The chest rises a little with every breath.
 const BREATH_STRETCH := 0.012
 
