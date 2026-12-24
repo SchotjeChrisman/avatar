@@ -2,7 +2,7 @@
 
 A plush tiger that lives on the desktop, above every app, on Linux (Wayland) and macOS. Built with Godot 4.8.
 
-**Status: early.** The transparent, click-through window works, and a plush tiger breathes, blinks, turns its head to the cursor, answers clicks and stroking, and falls asleep when the computer is left alone. Programs can let it talk and ask questions with the `avatar` command.
+**Status: early.** The transparent, click-through window works, and a plush tiger breathes, blinks, turns its head to the cursor, answers clicks and stroking, moves along with music, watches videos, and falls asleep when the computer is left alone. Programs can let it talk and ask questions with the `avatar` command.
 
 ## Run
 
@@ -48,6 +48,14 @@ Known limits: the hide key works within 2 seconds while up to 100 programs keep 
 
 Drag the avatar to move it. A right click opens a menu to make it smaller or bigger, hide it, quit, and on macOS to start it at login. On macOS a tiger icon in the menu bar has the same options, and brings a hidden avatar back. It remembers its size, and on macOS and Hyprland also its place. While a fullscreen app is in front on its screen it goes away, and messages wait until afterwards. It prances off the nearest edge of its screen when it goes, in about four seconds from a corner, and back to its place when it comes. On a Wayland desktop other than Hyprland a window cannot move itself, so there it does so at the edge of its own window.
 
+### Music and video
+
+While music plays the tiger nods and taps its foot on the beat. While a video plays it mostly looks at that window, at the cursor when that comes close, and at you now and then.
+
+For the beat it listens to what the computer plays, not to the microphone. Every hundredth of a second only the loudness is kept, for six seconds; no sound is stored or sent. It listens only while the tiger is on screen, and on macOS only while an app plays something and no app is in a call. macOS 14.2 or newer asks for permission; without it the tiger sways without the beat. Older versions of macOS have music only without the beat, or not at all. Linux needs `pw-record` of PipeWire 1.4 or newer.
+
+A video is noticed, also a muted one, when its app keeps the screen on for it. On macOS the app must have its sound output open. On Linux only Hyprland tells that, and only for apps that ask the Wayland way.
+
 ## Desktop setup
 
 macOS needs nothing. A Wayland desktop decides itself which windows stay on top, so Hyprland needs a rule, and it is the place for the hide key and for starting at login:
@@ -84,6 +92,7 @@ podman build -t avatar-dev dev
 dev/run.sh dev/check.sh            # type checks and unit tests
 dev/run.sh dev/desktop_test.sh 1.5 # the real window on a headless desktop, at a screen scale
 dev/run.sh dev/live_check.sh movement   # it moves, and looks at a cursor outside its window
+dev/run.sh dev/live_check.sh media      # music and video, with stand-ins
 dev/run.sh dev/live_check.sh reactions  # clicks, strokes, falling asleep and waking
 dev/run.sh dev/live_check.sh command    # the avatar command: bubbles, questions, hiding
 dev/run.sh dev/live_check.sh menu       # dragging, resizing, hiding and quitting
