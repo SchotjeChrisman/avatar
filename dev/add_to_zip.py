@@ -1,14 +1,11 @@
-"""Adds a program to a zip, still executable: add_to_zip.py ZIP PROGRAM"""
+"""Adds files and folders to a zip, programs still executable: add_to_zip.py ZIP PATH..."""
 
 import sys
 import zipfile
 from pathlib import Path
 
-EXECUTABLE_FILE = 0o100755
-archive_path, program = sys.argv[1], Path(sys.argv[2])
-entry = zipfile.ZipInfo(program.name)
-entry.create_system = 3  # Unix, or the permissions are ignored.
-entry.external_attr = EXECUTABLE_FILE << 16
-entry.compress_type = zipfile.ZIP_DEFLATED
-with zipfile.ZipFile(archive_path, "a") as archive:
-    archive.writestr(entry, program.read_bytes())
+archive_path, *paths = sys.argv[1:]
+with zipfile.ZipFile(archive_path, "a", zipfile.ZIP_DEFLATED) as archive:
+    for path in map(Path, paths):
+        for file in [path] if path.is_file() else sorted(path.rglob("*")):
+            archive.write(file, file.relative_to(path.parent))

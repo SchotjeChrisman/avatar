@@ -4,3 +4,4 @@ native/bin/
 __pycache__/
 client/bin/
 client/target/
+voice/bin/
