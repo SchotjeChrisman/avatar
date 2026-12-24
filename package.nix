@@ -4,6 +4,8 @@
   lib,
   stdenv,
   cargo,
+  copyDesktopItems,
+  makeDesktopItem,
   makeWrapper,
   rustc,
   godotPackages_4_8,
@@ -15,7 +17,9 @@ let
 in
 stdenv.mkDerivation {
   pname = "avatar";
-  version = "0.1.0";
+  version = lib.head (
+    lib.match ".*config/version=\"([^\"]+)\".*" (lib.readFile ./project.godot)
+  );
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -30,6 +34,8 @@ stdenv.mkDerivation {
       ./command
       ./desktop
       ./dev/import.sh
+      ./icon.png
+      ./icon.png.import
       ./main.gd
       ./main.tscn
       ./native
@@ -39,12 +45,25 @@ stdenv.mkDerivation {
 
   nativeBuildInputs = [
     cargo
+    copyDesktopItems
     godot
     makeWrapper
     rustc
     wayland-scanner
   ];
   buildInputs = [ wayland ];
+
+  desktopItems = [
+    (makeDesktopItem {
+      name = "avatar";
+      desktopName = "Avatar";
+      comment = "A plush tiger that lives on the desktop";
+      exec = "avatar-app";
+      icon = "avatar";
+      categories = [ "Utility" ];
+      startupWMClass = "Avatar";
+    })
+  ];
 
   postPatch = "patchShebangs client dev native";
 
@@ -60,6 +79,7 @@ stdenv.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/avatar
     install -D client/bin/linux/avatar $out/bin/avatar
+    install -Dm644 icon.png $out/share/pixmaps/avatar.png
     rm -r client
     cp -r . $out/share/avatar
     makeWrapper ${lib.getExe godot} $out/bin/avatar-app --add-flags "--path $out/share/avatar"
