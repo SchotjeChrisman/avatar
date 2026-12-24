@@ -46,7 +46,13 @@ Known limits: the hide key works within 2 seconds while up to 100 programs keep 
 
 ## Daily use
 
-Drag the avatar to move it. A right click opens a menu to make it smaller or bigger, hide it, quit, and on macOS to start it at login. On macOS a tiger icon in the menu bar has the same options, and brings a hidden avatar back. It remembers its size, and on macOS and Hyprland also its place. While a fullscreen app is in front on its screen it goes away, and messages wait until afterwards. It prances off the nearest edge of its screen when it goes, in about four seconds from a corner, and back to its place when it comes. On a Wayland desktop other than Hyprland a window cannot move itself, so there it does so at the edge of its own window.
+Drag the avatar to move it. A right click opens a menu to make it smaller or bigger, hide it, mute its voice, quit, and on macOS to start it at login. On macOS a tiger icon in the menu bar has the same options, and brings a hidden avatar back. It remembers its size, and on macOS and Hyprland also its place. While a fullscreen app is in front on its screen it goes away, and messages wait until afterwards. It prances off the nearest edge of its screen when it goes, in about four seconds from a corner, and back to its place when it comes. On a Wayland desktop other than Hyprland a window cannot move itself, so there it does so at the edge of its own window.
+
+### Voice
+
+The tiger reads its messages aloud, in English or Dutch: the language given with `--lang en` or `--lang nl`, or else the one the text looks like. The voice is made by a computer, on your own computer: no text leaves it. Mute in the menu silences it, also the next time it starts, and on macOS it stays silent while an app is in a call. A message stays on screen until it has been read. On Linux it needs `pw-play` of PipeWire.
+
+The voice is one of the ready-made voices of [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), played a little lower, and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) speaks with it. Their licenses are in `voice/licenses`; the one of Supertonic 3 also has rules about what its voices may be used for.
 
 ### Music and video
 
@@ -89,10 +95,12 @@ Everything runs in a container, without a GPU or a display.
 
 ```sh
 podman build -t avatar-dev dev
+voice/fetch.sh                     # downloads the voice, 200 MB, for export.sh and the voice check
 dev/run.sh dev/check.sh            # type checks and unit tests
 dev/run.sh dev/desktop_test.sh 1.5 # the real window on a headless desktop, at a screen scale
 dev/run.sh dev/live_check.sh movement   # it moves, and looks at a cursor outside its window
 dev/run.sh dev/live_check.sh media      # music and video, with stand-ins
+dev/run.sh dev/live_check.sh voice      # reading aloud with the real voice
 dev/run.sh dev/live_check.sh reactions  # clicks, strokes, falling asleep and waking
 dev/run.sh dev/live_check.sh command    # the avatar command: bubbles, questions, hiding
 dev/run.sh dev/live_check.sh menu       # dragging, resizing, hiding and quitting
