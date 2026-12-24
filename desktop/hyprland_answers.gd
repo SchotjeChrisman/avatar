@@ -35,10 +35,14 @@ static func window_of_process(windows: Array[Dictionary], process_id: int) -> Di
 
 
 static func corner_of(window: Dictionary) -> Vector2:
-	var at: Variant = window.get("at")
-	if at is not Array:
+	return _pair_of(window, "at")
+
+
+static func _pair_of(window: Dictionary, key: String) -> Vector2:
+	var pair: Variant = window.get(key)
+	if pair is not Array:
 		return Desktop.UNKNOWN
-	var numbers: Array = at
+	var numbers: Array = pair
 	if numbers.size() != 2 or numbers[0] is not float or numbers[1] is not float:
 		return Desktop.UNKNOWN
 	var x: float = numbers[0]
@@ -68,6 +72,26 @@ static func is_covered(window: Dictionary, windows: Array[Dictionary], screens: 
 					and _workspace(other, "workspace") == _workspace(screen, "activeWorkspace")
 					and _number(other, "monitor") == _number(screen, "id")):
 				return true
+	return false
+
+
+## The visible window that keeps the screen on, as a video player does. Empty when
+## there is none.
+static func video_area(own_window: Dictionary, windows: Array[Dictionary], screens: Array[Dictionary]) -> Rect2:
+	for window in windows:
+		if window == own_window or window.get("inhibitingIdle") != true or not _is_on_screen(window, screens):
+			continue
+		var corner := corner_of(window)
+		var size := _pair_of(window, "size")
+		if corner.is_finite() and size.is_finite():
+			return Rect2(corner, size)
+	return Rect2()
+
+
+static func _is_on_screen(window: Dictionary, screens: Array[Dictionary]) -> bool:
+	for screen in screens:
+		if _number(screen, "id") == _number(window, "monitor") and _workspace(screen, "activeWorkspace") == _workspace(window, "workspace"):
+			return true
 	return false
 
 

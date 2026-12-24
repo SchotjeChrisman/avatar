@@ -2,14 +2,18 @@ class_name MacDesktop
 extends Desktop
 
 const SECONDS_BETWEEN_LOOKS := 0.5
+const SECONDS_BETWEEN_PLAYER_LOOKS := 1.0
 ## The last bit of a drag may be reported after the button is up.
 const SECONDS_AFTER_DRAG := 0.5
 
 var _seconds_to_look := 0.0
+var _seconds_to_player_look := 0.0
 var _seconds_of_drag_left := 0.0
 
 
 func _ready() -> void:
+	knows_who_plays = true
+	may_play_sound = false
 	DesktopWindow.stay_above_everything(DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE))
 	_look_around()
 
@@ -22,6 +26,13 @@ func _process(delta: float) -> void:
 	if _seconds_to_look <= 0.0:
 		_seconds_to_look = SECONDS_BETWEEN_LOOKS
 		_look_around()
+	_seconds_to_player_look -= delta
+	if _seconds_to_player_look <= 0.0:
+		_seconds_to_player_look = SECONDS_BETWEEN_PLAYER_LOOKS
+		var players := Players.now()
+		may_play_sound = Players.may_be_music_or_video(players)
+		is_in_call = Players.is_in_call(players)
+		video_area = Players.video_area(players, _main_screen_corner())
 
 
 func pixels_per_logical_pixel() -> float:
@@ -71,6 +82,11 @@ func _look_around() -> void:
 		var whole := Rect2(DisplayServer.screen_get_position(index), DisplayServer.screen_get_size(index))
 		screens.append(_in_logical_pixels(usable))
 		whole_screens.append(_in_logical_pixels(whole))
+
+
+## Godot counts places from the corner of the box around all screens.
+func _main_screen_corner() -> Vector2:
+	return Vector2(DisplayServer.screen_get_position(DisplayServer.get_primary_screen())) / pixels_per_logical_pixel()
 
 
 func _in_logical_pixels(area: Rect2) -> Rect2:

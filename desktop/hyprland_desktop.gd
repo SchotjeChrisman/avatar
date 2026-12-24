@@ -121,4 +121,5 @@ func _read_windows(reply: String) -> void:
 	var windows := HyprlandAnswers.entries_of(reply)
 	var own_window := HyprlandAnswers.window_of_process(windows, OS.get_process_id())
 	window_corner = HyprlandAnswers.corner_of(own_window)
+	video_area = HyprlandAnswers.video_area(own_window, windows, _screen_entries)
 	is_fullscreen_app_in_front = HyprlandAnswers.is_covered(own_window, windows, _screen_entries)

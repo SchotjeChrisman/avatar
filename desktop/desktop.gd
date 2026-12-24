@@ -14,6 +14,14 @@ var screens: Array[Rect2] = []
 ## The same screens with the parts that a menu bar or dock takes.
 var whole_screens: Array[Rect2] = []
 var is_fullscreen_app_in_front := false
+## The window that plays a video, or empty.
+var video_area := Rect2()
+## Whether it makes sense to listen: false when nothing plays, or a call goes on.
+## Always true on a desktop that does not know who plays something.
+var may_play_sound := true
+var knows_who_plays := false
+## Nobody wants to be listened to, or danced at, in a call.
+var is_in_call := false
 
 
 static func of_this_computer() -> Desktop:

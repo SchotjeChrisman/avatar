@@ -34,6 +34,7 @@ stdenv.mkDerivation {
       ./command
       ./desktop
       ./dev/import.sh
+      ./hearing
       ./icon.png
       ./icon.png.import
       ./main.gd

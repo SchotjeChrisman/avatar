@@ -14,7 +14,7 @@ var seconds_since_moved := INF
 func _process(delta: float) -> void:
 	seconds_since_moved += delta
 	if desktop.cursor.is_finite() and desktop.window_corner.is_finite():
-		_move_to(_to_window(desktop.cursor))
+		_move_to(to_window(desktop.cursor))
 
 
 func _input(event: InputEvent) -> void:
@@ -29,7 +29,7 @@ func _notification(what: int) -> void:
 
 
 ## Turns a place on the desktop into one in the window.
-func _to_window(on_desktop: Vector2) -> Vector2:
+func to_window(on_desktop: Vector2) -> Vector2:
 	var size := get_window().content_scale_factor / desktop.pixels_per_logical_pixel()
 	return (on_desktop - desktop.window_corner) / size
 

@@ -24,6 +24,8 @@ func _ready() -> void:
 		await _film_sleep()
 	if wanted.is_empty() or "prance" in wanted:
 		await _film_prance()
+	if wanted.is_empty() or "music" in wanted:
+		await _film_music()
 	for gesture in Gesture.all:
 		if wanted.is_empty() or gesture in wanted:
 			await _film_gesture(gesture, Gesture.all[gesture])
@@ -78,6 +80,22 @@ func _film_prance() -> void:
 				_tiger.apply(pose)
 			pictures.append(await _picture(&"prance"))
 	_save(pictures, "prance")
+
+
+## Two beats, from one to the next but one.
+func _film_music() -> void:
+	const BEAT_SECONDS := 0.5
+	var life := Life.new(1)
+	life.is_absorbed = true
+	var pictures: Array[Image] = []
+	var frames_per_picture := roundi(2.0 * BEAT_SECONDS / FRAME / (COLUMNS * 2))
+	var frames := roundi(4.0 / FRAME)
+	for frame in frames + frames_per_picture * COLUMNS * 2:
+		life.groove.advance(FRAME, true, frame * FRAME / BEAT_SECONDS, 1.0, 0.8)
+		_tiger.apply(life.advance(FRAME))
+		if frame >= frames and (frame - frames) % frames_per_picture == 0:
+			pictures.append(await _picture(&"music"))
+	_save(pictures, "music")
 
 
 func _film_gesture(gesture_name: StringName, gesture: Gesture) -> void:

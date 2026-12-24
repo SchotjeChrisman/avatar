@@ -19,6 +19,9 @@ const SECONDS_OF_TALK_PER_CHARACTER := 0.045
 var _desktop := Desktop.of_this_computer()
 var _state := AvatarState.new()
 var _life := Life.new(Time.get_ticks_usec())
+## Where the last video played, on the desktop.
+var _video_place := Vector2.ZERO
+var _watching := Watching.new(Time.get_ticks_usec())
 var _reactions := Reactions.new(_life)
 var _shown_reaction: StringName = &""
 var _shown_message: Message
@@ -37,6 +40,7 @@ var _next_gesture: StringName = &""
 @onready var _camera: Camera3D = $Camera
 @onready var _cursor: Cursor = $Cursor
 @onready var _absence: Absence = $Absence
+@onready var _hearing: Hearing = $Hearing
 @onready var _bubble: SpeechBubble = $Overlay/SpeechBubble
 @onready var _menu: AvatarMenu = $Overlay/Menu
 @onready var _touch: Touch = $Touch
@@ -47,6 +51,7 @@ var _next_gesture: StringName = &""
 func _ready() -> void:
 	_cursor.desktop = _desktop
 	_placement.desktop = _desktop
+	_hearing.desktop = _desktop
 	add_child(_desktop)
 	if CommandServer.is_already_running():
 		printerr("the avatar is running already")
@@ -102,6 +107,7 @@ func _process(delta: float) -> void:
 	if not _state.is_visible():
 		_next_gesture = &""
 	_tiger.visible = _prance.is_in_view()
+	_hearing.is_wanted = _prance.is_here() and not _is_still
 	_click_area.catches_clicks = _prance.is_here()
 	_draw_only_when_visible()
 	if _menu_bar_icon != null:
@@ -152,7 +158,10 @@ func _is_ready_to_leave() -> bool:
 
 func _live(delta: float) -> void:
 	var middle := _camera.unproject_position(_tiger.global_position + _tiger.MIDDLE)
-	_reactions.advance(delta, _cursor.place.distance_to(middle), _absence.is_left_alone)
+	var distance_to_cursor := _cursor.place.distance_to(middle)
+	_attend_to_media(delta, distance_to_cursor)
+	# Someone who watches or listens is there, also without touching anything.
+	_reactions.advance(delta, distance_to_cursor, _absence.is_left_alone and not _hearing.is_there_sound() and not _watching.is_watching())
 	var reaction := _reactions.mood()
 	if reaction != _shown_reaction:
 		_shown_reaction = reaction
@@ -167,7 +176,25 @@ func _live(delta: float) -> void:
 	var pose := _life.advance(delta)
 	_prance.add_to(pose)
 	_tiger.apply(pose)
-	FrameRate.set_lively(_life.is_lively() or not _prance.is_here())
+	FrameRate.set_lively(_life.is_lively() or _life.groove.is_going_on() or not _prance.is_here())
+
+
+## Music makes it move along, a video is something to watch.
+func _attend_to_media(delta: float, distance_to_cursor: float) -> void:
+	var is_there_sound := _hearing.is_there_sound()
+	var was_watching := _watching.is_watching()
+	var is_video_playing := _prance.is_here() and _desktop.video_area.has_area() and _desktop.window_corner.is_finite()
+	if is_video_playing:
+		_video_place = _desktop.video_area.get_center()
+	_watching.advance(delta, is_video_playing, distance_to_cursor, _cursor.seconds_since_moved)
+	if _watching.is_watching() != was_watching:
+		print_verbose("watching a video: ", _watching.is_watching())
+	var is_there_music := is_there_sound and not is_video_playing and not _watching.is_watching() and _life.mood != Mood.ASLEEP
+	var was_grooving := _life.groove.is_going_on()
+	_life.groove.advance(delta, is_there_music, _hearing.beat.count, _hearing.beat.clearness, _hearing.loudness)
+	if _life.groove.is_going_on() != was_grooving:
+		print_verbose("listening to music: ", not was_grooving)
+	_life.is_absorbed = _watching.is_watching() or is_there_music
 
 
 ## A message wakes it up: nobody talks in their sleep.
@@ -183,6 +210,11 @@ func _gaze() -> Vector2:
 	var eyes := _camera.unproject_position(_tiger.eyes_place())
 	if _state.look_target.is_finite() and _desktop.window_corner.is_finite():
 		return Attention.gaze_towards(_state.look_target - _desktop.window_corner, eyes, 0.0)
+	match _watching.target:
+		Watching.Target.VIDEO:
+			return Attention.gaze_towards(_cursor.to_window(_video_place), eyes, 0.0)
+		Watching.Target.PERSON:
+			return Vector2.ZERO
 	return Attention.gaze_towards(_cursor.place, eyes, _cursor.seconds_since_moved)
 
 

@@ -21,6 +21,9 @@ class HyprlandStandIn:
         self.size = [500, 720]
         self.screens = [(0, 0, 1920, 1200)]
         self.other_window_fullscreen = 0
+        self.other_window_keeps_screen_on = False
+        self.other_window_corner = [0, 0]
+        self.other_window_size = [1920, 1200]
         self.seconds_to_answer = 0
         self.heard = set()
         self.orders = []
@@ -61,7 +64,7 @@ class HyprlandStandIn:
             ]),
             "j/clients": json.dumps([
                 {"at": self.corner, "size": self.size, "pid": self.avatar_pid, "monitor": 0, "workspace": workspace, "fullscreen": 0},
-                {"at": [0, 0], "size": [1920, 1200], "pid": 1, "monitor": 0, "workspace": workspace, "fullscreen": self.other_window_fullscreen},
+                {"at": self.other_window_corner, "size": self.other_window_size, "pid": 1, "monitor": 0, "workspace": workspace, "fullscreen": self.other_window_fullscreen, "inhibitingIdle": self.other_window_keeps_screen_on},
             ]),
         }.get(request, "unknown request")
 

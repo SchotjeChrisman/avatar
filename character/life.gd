@@ -24,6 +24,9 @@ const IDLE_GESTURES: Array[StringName] = [&"tilt-head", &"settle", &"look-around
 const BREATH_STRETCH := 0.012
 
 var mood := Mood.CALM
+## Then it does not fidget or look away of its own accord.
+var is_absorbed := false
+var groove := Groove.new()
 
 var _random := RandomNumberGenerator.new()
 var _springs := Springs.new()
@@ -96,6 +99,7 @@ func advance(delta: float) -> Pose:
 	_talk(target, delta)
 	_flick_ears(target, delta)
 	var pose := _springs.follow(target, delta)
+	groove.add_to(pose)
 	_blink(pose, delta)
 	pose.limit_weights()
 	return pose
@@ -125,7 +129,7 @@ func _follow_gaze(target: Pose, delta: float) -> void:
 
 ## Now and then it moves of its own accord, so it never looks like a picture.
 func _play_idle_gesture() -> void:
-	if _age < _next_idle_gesture:
+	if is_absorbed or _age < _next_idle_gesture:
 		return
 	_next_idle_gesture = _age + _random.randf_range(12.0, 30.0)
 	if _gesture == null:

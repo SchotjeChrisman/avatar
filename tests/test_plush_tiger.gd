@@ -40,6 +40,18 @@ func test_pokes_stay_above_ground_and_in_the_window() -> void:
 	_tiger.free()
 
 
+func test_music_keeps_it_above_ground_and_in_the_window() -> void:
+	_place_tiger()
+	for mood: StringName in [Mood.CALM, &"excited", &"cozy"]:
+		for clearness: float in [0.0, 1.0]:
+			var life := _settled_life(mood)
+			var step := func(delta: float) -> Pose:
+				life.groove.advance(delta, true, 2.0 * life._age, clearness, 1.0)
+				return life.advance(delta)
+			_watch_poses(step, 5.0, "music while %s, clearness %.0f" % [mood, clearness])
+	_tiger.free()
+
+
 func test_every_spot_that_can_be_poked_has_an_answer() -> void:
 	check(PlushTiger.SPOTS.keys() == Gesture.when_poked.keys(), "the same spots")
 
