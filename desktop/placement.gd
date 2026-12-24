@@ -10,6 +10,11 @@ const DISTANCE_TO_EDGE := 24.0
 ## This much of the window has to be on a screen, or it could get lost.
 const LEAST_IN_VIEW := 0.4
 const SECTION := "window"
+## Without an answer from the desktop by then, the window is where it is.
+const LONGEST_WAIT_SECONDS := 2.0
+## The system may report the last place along the way for a frame longer, and a
+## hidden avatar has only ten frames a second.
+const SECONDS_TO_TRUST := 0.3
 
 var desktop: Desktop
 var file_path := "user://settings.cfg"
@@ -17,6 +22,9 @@ var file_path := "user://settings.cfg"
 var _size_index := NORMAL_SIZE
 var _wanted_corner := Desktop.UNKNOWN
 var _is_restored := false
+var _seconds_waited := 0.0
+var _shift := 0.0
+var _seconds_to_trust := 0.0
 var _settings := ConfigFile.new()
 
 
@@ -33,15 +41,64 @@ func start() -> void:
 	desktop.place_window(Desktop.UNKNOWN, window_size())
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_seconds_waited += delta
+	_seconds_to_trust -= delta
 	if desktop.screens.is_empty() or not desktop.window_corner.is_finite():
 		return
 	if not _is_restored:
 		_is_restored = true
 		_restore_place()
-	elif desktop.window_corner != _wanted_corner:
+	elif _shift == 0.0 and _seconds_to_trust <= 0.0 and desktop.window_corner != _wanted_corner:
 		_wanted_corner = desktop.window_corner
 		_save()
+
+
+## Whether the window is where the person wants it, as far as can be known.
+func is_in_place() -> bool:
+	return _can_move_aside() or desktop is PlainDesktop or _seconds_waited > LONGEST_WAIT_SECONDS
+
+
+## How far the character has to go to the right to be gone, or to the left when
+## that is negative: to the nearest edge of its own screen and then out of the
+## window, which stays on that screen. So it never shows on the next one.
+func way_out() -> float:
+	var room := _room_beside_window()
+	return room.y + window_size().x if room.y <= -room.x else room.x - window_size().x
+
+
+## Takes the window along as far as its screen goes, without forgetting its
+## place. Returns the rest of the way, which is left to go inside the window.
+func move_aside(shift: float) -> float:
+	var room := _room_beside_window()
+	var window_shift := clampf(shift, room.x, room.y)
+	if window_shift != _shift:
+		_shift = window_shift
+		_seconds_to_trust = SECONDS_TO_TRUST
+		desktop.move_window(_wanted_corner + Vector2(window_shift, 0.0))
+	return shift - window_shift
+
+
+func _can_move_aside() -> bool:
+	return _is_restored and _wanted_corner.is_finite()
+
+
+func _room_beside_window() -> Vector2:
+	if not _can_move_aside():
+		return Vector2.ZERO
+	return room_beside(Rect2(_wanted_corner, window_size()), desktop.whole_screens)
+
+
+## How far a window can go to the left, as x and not above 0, and to the right,
+## as y, on the screen that shows most of it.
+static func room_beside(window: Rect2, on_screens: Array[Rect2]) -> Vector2:
+	var own := Rect2()
+	for screen in on_screens:
+		if screen.intersection(window).get_area() > own.intersection(window).get_area():
+			own = screen
+	if not own.has_area():
+		return Vector2.ZERO
+	return Vector2(minf(own.position.x - window.position.x, 0.0), maxf(own.end.x - window.end.x, 0.0))
 
 
 func size_factor() -> float:

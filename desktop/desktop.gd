@@ -11,6 +11,8 @@ var cursor := UNKNOWN
 var window_corner := UNKNOWN
 ## Empty where the desktop does not tell.
 var screens: Array[Rect2] = []
+## The same screens with the parts that a menu bar or dock takes.
+var whole_screens: Array[Rect2] = []
 var is_fullscreen_app_in_front := false
 
 
@@ -28,6 +30,19 @@ static func of_this_computer() -> Desktop:
 
 ## Gives the window a new size, and a new corner unless that is UNKNOWN.
 @abstract func place_window(corner: Vector2, size: Vector2) -> void
+
+
+## Finds out where the window is, for a desktop that is only asked now and then.
+func refresh_window_corner() -> void:
+	pass
+
+
+func is_refreshing_window_corner() -> bool:
+	return false
+
+
+## Moves the window without changing its size.
+@abstract func move_window(corner: Vector2) -> void
 
 
 ## How often the person pressed their hide key since the last call.

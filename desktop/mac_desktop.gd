@@ -28,7 +28,11 @@ func pixels_per_logical_pixel() -> float:
 func place_window(corner: Vector2, size: Vector2) -> void:
 	_set_window_size(size)
 	if corner.is_finite():
-		get_window().position = Vector2i((corner * pixels_per_logical_pixel()).round())
+		move_window(corner)
+
+
+func move_window(corner: Vector2) -> void:
+	get_window().position = Vector2i((corner * pixels_per_logical_pixel()).round())
 
 
 func hide_key_presses() -> int:
@@ -38,6 +42,13 @@ func hide_key_presses() -> int:
 func _look_around() -> void:
 	is_fullscreen_app_in_front = DesktopWindow.is_fullscreen_app_in_front() != 0
 	screens.clear()
+	whole_screens.clear()
 	for index in DisplayServer.get_screen_count():
 		var usable := Rect2(DisplayServer.screen_get_usable_rect(index))
-		screens.append(Rect2(usable.position / pixels_per_logical_pixel(), usable.size / pixels_per_logical_pixel()))
+		var whole := Rect2(DisplayServer.screen_get_position(index), DisplayServer.screen_get_size(index))
+		screens.append(_in_logical_pixels(usable))
+		whole_screens.append(_in_logical_pixels(whole))
+
+
+func _in_logical_pixels(area: Rect2) -> Rect2:
+	return Rect2(area.position / pixels_per_logical_pixel(), area.size / pixels_per_logical_pixel())

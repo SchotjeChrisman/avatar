@@ -5,6 +5,7 @@ import os
 import re
 import socketserver
 import threading
+import time
 from pathlib import Path
 
 INSTANCE = "stand-in"
@@ -19,6 +20,7 @@ class HyprlandStandIn:
         self.corner = [100, 0]
         self.size = [500, 720]
         self.other_window_fullscreen = 0
+        self.seconds_to_answer = 0
         self.heard = set()
         self.orders = []
         self.avatar_pid = 0
@@ -28,6 +30,7 @@ class HyprlandStandIn:
 
         class Handler(socketserver.BaseRequestHandler):
             def handle(self):
+                time.sleep(stand_in.seconds_to_answer)
                 answer = stand_in.answer(self.request.recv(1024).decode())
                 try:
                     self.request.sendall(answer.encode())

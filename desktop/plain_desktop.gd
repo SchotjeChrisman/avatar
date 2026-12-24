@@ -11,3 +11,7 @@ func pixels_per_logical_pixel() -> float:
 
 func place_window(_corner: Vector2, size: Vector2) -> void:
 	_set_window_size(size)
+
+
+func move_window(_corner: Vector2) -> void:
+	pass

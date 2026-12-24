@@ -60,6 +60,20 @@ func test_a_place_off_every_screen_is_not_used() -> void:
 	check(not Placement.is_in_view(Desktop.UNKNOWN, size, screens), "nowhere")
 
 
+func test_the_window_stays_on_its_own_screen() -> void:
+	var left := Rect2(0, 0, 1920, 1080)
+	var right := Rect2(1920, 0, 2560, 1440)
+	check(_room_at(1396, [left]) == Vector2(-1396, 24), "in the corner")
+	check(_room_at(1396, [left, right]) == Vector2(-1396, 24), "with a screen next to it")
+	check(_room_at(1944, [left, right]) == Vector2(-24, 2036), "on the other screen")
+	check(_room_at(1800, [left, right]) == Vector2(0, 2180), "on both, it belongs to the one with most of it")
+	check(_room_at(9000, [left, right]) == Vector2.ZERO, "on no screen")
+
+
+func _room_at(x: float, screens: Array[Rect2]) -> Vector2:
+	return Placement.room_beside(Rect2(x, 336, 500, 720), screens)
+
+
 func test_the_login_item_is_valid_for_any_folder() -> void:
 	var parser := XMLParser.new()
 	check(parser.open_buffer(LoginItem.agent_for("/Users/a & b/<Avatar>.app").to_utf8_buffer()) == OK, "opens")
