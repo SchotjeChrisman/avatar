@@ -4,6 +4,7 @@ extends Node3D
 
 const FOLDER := "res://build/look/"
 const EYES := Vector3(0.0, 1.5, 0.2)
+const FACE := Vector3(0.0, 1.49, 0.2)
 const PAWS := Vector3(0.0, 0.25, 0.4)
 const MIDDLE := Vector3(0.1, 0.98, 0.0)
 const SHOTS := {
@@ -11,6 +12,7 @@ const SHOTS := {
 	"three-quarter": [32.0, 5.6, MIDDLE],
 	"side": [-80.0, 5.6, MIDDLE],
 	"close": [18.0, 2.3, EYES],
+	"face": [0.0, 2.9, FACE],
 	"paws": [12.0, 3.0, PAWS],
 }
 
