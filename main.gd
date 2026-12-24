@@ -25,6 +25,8 @@ var _shown_message: Message
 var _is_still := STILL_ARGUMENT in OS.get_cmdline_user_args()
 var _stopwatch := Stopwatch.new()
 var _prance := Prance.new()
+## Only on a desktop that has room for one.
+var _menu_bar_icon: MenuBarIcon
 var _is_quitting := false
 var _frames_waited := 0
 ## Asked for while it was still on its way.
@@ -59,6 +61,8 @@ func _ready() -> void:
 	if MEASURE_ARGUMENT in OS.get_cmdline_user_args():
 		add_child(GraphicsLoad.new())
 	_connect_everything()
+	if MenuBarIcon.is_supported():
+		_add_menu_bar_icon()
 	_command_server.start(_state)
 
 
@@ -71,10 +75,20 @@ func _connect_everything() -> void:
 	_touch.stroked.connect(_reactions.stroke)
 	_touch.dragged.connect(_on_dragged)
 	_touch.menu_requested.connect(_menu.open)
-	_menu.size_changed.connect(_placement.change_size)
-	_menu.hide_requested.connect(_on_hide_requested)
-	_menu.start_at_login_changed.connect(LoginItem.set_on)
+	_menu.size_changed.connect(_on_size_changed)
+	_menu.hide_requested.connect(_on_toggle_requested)
+	_menu.start_at_login_changed.connect(_on_start_at_login_changed)
 	_menu.quit_requested.connect(_on_quit_requested)
+
+
+func _add_menu_bar_icon() -> void:
+	_menu_bar_icon = MenuBarIcon.new()
+	_menu_bar_icon.toggle_requested.connect(_on_toggle_requested)
+	_menu_bar_icon.size_changed.connect(_on_size_changed)
+	_menu_bar_icon.start_at_login_changed.connect(_on_start_at_login_changed)
+	_menu_bar_icon.quit_requested.connect(_on_quit_requested)
+	_menu_bar_icon.show_start_at_login(LoginItem.is_on())
+	add_child(_menu_bar_icon)
 
 
 func _process(delta: float) -> void:
@@ -90,6 +104,8 @@ func _process(delta: float) -> void:
 	_tiger.visible = _prance.is_in_view()
 	_click_area.catches_clicks = _prance.is_here()
 	_draw_only_when_visible()
+	if _menu_bar_icon != null:
+		_update_menu_bar_icon()
 	if not _prance.is_here():
 		_menu.close()
 	if not _is_still and not _prance.is_away():
@@ -181,6 +197,12 @@ func _present_message(message: Message) -> void:
 		_life.talk(message.text.length() * SECONDS_OF_TALK_PER_CHARACTER)
 
 
+func _update_menu_bar_icon() -> void:
+	_menu_bar_icon.show_visibility(_state.is_hidden())
+	_menu_bar_icon.show_sizes(
+			_prance.is_here() and _placement.can_change_by(-1), _prance.is_here() and _placement.can_change_by(1))
+
+
 ## The window cannot be closed without ending the app, so a hidden avatar is an
 ## empty window that is not drawn again until something changes. Stopping the
 ## rendering server instead makes Godot think its Wayland window is gone.
@@ -211,11 +233,23 @@ func _on_dragged() -> void:
 		DisplayServer.window_start_drag()
 
 
+## On its way, the window is not at the place that has to be remembered.
+func _on_size_changed(steps: int) -> void:
+	if _prance.is_here():
+		_placement.change_size(steps)
+
+
+func _on_start_at_login_changed(is_wanted: bool) -> void:
+	LoginItem.set_on(is_wanted)
+	if _menu_bar_icon != null:
+		_menu_bar_icon.show_start_at_login(LoginItem.is_on())
+
+
 func _on_quit_requested() -> void:
 	_menu.close()
 	_is_quitting = true
 
 
-func _on_hide_requested() -> void:
+func _on_toggle_requested() -> void:
 	_menu.close()
 	_state.toggle_by_person()
