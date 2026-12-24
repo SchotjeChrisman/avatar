@@ -15,6 +15,7 @@ from live_avatar import LiveAvatar
 COMMAND = "/work/client/bin/linux/avatar"
 SOCKET = Path(os.environ["XDG_RUNTIME_DIR"]) / "avatar" / "avatar.sock"
 PAPER = (255, 253, 248)
+BUBBLE_BOTTOM = 236
 BUTTON = (241, 231, 217)
 LONGEST_TEXT = "Wide words WWWWWWW and more of them fill the bubble up to its very end. " * 4
 
@@ -42,9 +43,7 @@ def shows(text, seconds=6, after=0):
 def is_ready(after=0):
     """Waits until the bubble has faded in and can be clicked."""
     is_clickable = avatar.wait_for_log("bubble can be clicked", 8, after)
-    # The click area follows what was drawn, a few frames later on this slow driver.
-    for _ in range(3):
-        avatar.wait_for_log("click area fitted", 4, len(avatar.log()))
+    avatar.wait_for_fits()
     return is_clickable
 
 
@@ -61,7 +60,8 @@ def places_of(color, picture):
 def click_button(which, name, after):
     """Clicks the first or last button of the question on screen."""
     is_ready(after)
-    places = places_of(BUTTON, avatar.picture(name))
+    # Some of the fur has the same color.
+    places = [place for place in places_of(BUTTON, avatar.picture(name)) if place[1] < BUBBLE_BOTTOM]
     # One row of buttons: the leftmost and rightmost pixels belong to the outer two.
     x, y = (min if which == "first" else max)(places)
     offset = 6 if which == "first" else -6
@@ -73,7 +73,7 @@ avatar = LiveAvatar(sys.argv[1], draws_interface=True)
 expect("help works without the app", help_result, 0, "Exit codes")
 expect("without the app it says so", missing, 3, "not running")
 expect("also as JSON", missing_as_json, 3, json.dumps({"ok": False, "code": 3}, separators=(",", ":"))[:-1])
-avatar.report(avatar.wait_for_log("click area fitted", 40), "it starts")
+avatar.report(avatar.arrives(), "it starts")
 modes = [stat.S_IMODE(os.stat(path).st_mode) for path in (SOCKET.parent, SOCKET)]
 avatar.report(modes == [0o700, 0o600], f"only its own user can reach the socket {[oct(mode) for mode in modes]}")
 
@@ -179,7 +179,7 @@ avatar.report(avatar.is_hidden("hidden"), "nothing is left on the screen")
 avatar.report(not avatar.catches_click(344, 520), "a click passes where it was")
 mark = len(avatar.log())
 expect("show", run("show"), 0)
-avatar.report(shows("Peekaboo", after=mark), "and the message appears")
+avatar.report(shows("Peekaboo", 25, mark), "and the message appears")
 run("toggle")
 expect("the person's hide key wins", run("show"), 6, "only they")
 run("toggle")

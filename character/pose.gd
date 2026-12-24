@@ -29,8 +29,6 @@ enum Channel {
 	HEAD_YAW,
 	HEAD_PITCH,
 	HEAD_ROLL,
-	EYES_YAW,
-	EYES_PITCH,
 	LEAN,
 	ARM_LEFT_RAISE,
 	ARM_RIGHT_RAISE,
@@ -40,9 +38,22 @@ enum Channel {
 	SQUASH,
 	# Height above the ground, in units of the model.
 	HOP,
+	# On its way over the screen, which is not sprung: from sitting to standing
+	# on four legs, the angle it is turned to the right, where the legs are in a
+	# stride and how high they step, from 0 to 1.
+	STANDING,
+	HEADING,
+	STRIDE,
+	STEP_SIZE,
+	# How many metres to the right of its place it is on the ground.
+	WAY,
+	# How much it changes in one stride: metres to the right, heading, standing.
+	TRAVEL,
+	TURNING,
+	RISING,
 }
 
-const CHANNEL_COUNT := Channel.HOP + 1
+const CHANNEL_COUNT := Channel.RISING + 1
 const LAST_WEIGHT := Channel.CURL_UP
 
 var values := PackedFloat32Array()

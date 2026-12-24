@@ -111,6 +111,6 @@ def check_startup():
 check_startup()
 scale = check_window("started")
 subprocess.run(["swaymsg", "output", "HEADLESS-1", "scale", str(scale * 1.25)], check=True, stdout=subprocess.DEVNULL)
-time.sleep(4)
+time.sleep(8)
 check_window("rescaled")
 sys.exit(1 if failures else 0)

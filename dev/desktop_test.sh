@@ -26,7 +26,7 @@ backdrop=$!
 wait_for "the backdrop window" window_is_open Backdrop
 # Mesa's driver shows transparent windows but crashes on Forward+.
 VK_DRIVER_FILES=${MESA_DRIVER:-$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)} \
-	$avatar_command --verbose --rendering-method mobile -- --still >"$output/avatar.log" 2>&1 &
+	$avatar_command --verbose --rendering-method mobile -- --still --thin-fur >"$output/avatar.log" 2>&1 &
 avatar=$!
 wait_for "the avatar window" window_is_open Avatar
 click_area_is_set() {

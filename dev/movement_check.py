@@ -1,5 +1,6 @@
 """Runs the avatar with a stand-in for Hyprland that moves the cursor."""
 
+import statistics
 import sys
 import time
 
@@ -8,7 +9,6 @@ from PIL import ImageChops
 from hyprland_stand_in import HyprlandStandIn
 from live_avatar import LiveAvatar
 
-# The nose is the only orange on the screen.
 LEAST_NOSE_TRAVEL = 60
 
 def changed_pixels(first, second):
@@ -19,13 +19,14 @@ def changed_pixels(first, second):
 def nose_position(picture):
     """The middle of the nose, in pixels from the window's left edge."""
     pixels = picture.load()
-    orange = [
+    pink = [
         x
         for x in range(picture.width)
         for y in range(picture.height)
-        if pixels[x, y][0] > 180 and pixels[x, y][1] < 0.62 * pixels[x, y][0] and pixels[x, y][2] < 0.4 * pixels[x, y][0]
+        if pixels[x, y][0] > 225 and pixels[x, y][1] < 0.75 * pixels[x, y][0] and pixels[x, y][2] < 0.65 * pixels[x, y][0]
     ]
-    return sum(orange) / max(len(orange), 1)
+    # A few bright hairs are as pink as the nose, so not the average.
+    return statistics.median(pink)
 
 
 def look_at(place, name):
@@ -39,7 +40,7 @@ def look_at(place, name):
 hyprland = HyprlandStandIn()
 avatar = LiveAvatar(sys.argv[1], environment=hyprland.environment)
 hyprland.avatar_pid = avatar.process.pid
-avatar.report(avatar.wait_for_log("click area fitted", 40), "it starts")
+avatar.report(avatar.arrives(), "it starts")
 time.sleep(2)
 
 first = avatar.picture("idle-1")

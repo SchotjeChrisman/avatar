@@ -12,14 +12,21 @@ const FOLDER := "res://build/film/"
 
 var _clipped: PackedStringArray = []
 
-@onready var _tiger: PlaceholderTiger = $Main/Tiger
+@onready var _tiger: PlushTiger = $Main/Tiger
 
 
 func _ready() -> void:
 	$Main.set_process(false)
-	await _film_moods()
+	var wanted := OS.get_cmdline_user_args()
+	if wanted.is_empty() or "moods" in wanted:
+		await _film_moods()
+	if wanted.is_empty() or "sleep" in wanted:
+		await _film_sleep()
+	if wanted.is_empty() or "prance" in wanted:
+		await _film_prance()
 	for gesture in Gesture.all:
-		await _film_gesture(gesture)
+		if wanted.is_empty() or gesture in wanted:
+			await _film_gesture(gesture)
 	if _clipped.is_empty():
 		print("ok    every pose fits in the window")
 	else:
@@ -37,6 +44,39 @@ func _film_moods() -> void:
 	print("moods, in reading order: ", ", ".join(Mood.all.keys()))
 
 
+## The first row falls asleep, the second wakes up.
+func _film_sleep() -> void:
+	var life := Life.new(1)
+	var pictures: Array[Image] = [await _picture_after(life, SECONDS_TO_SETTLE, &"sleep")]
+	for mood: StringName in [Mood.ASLEEP, Mood.CALM]:
+		life.mood = mood
+		for picture in COLUMNS - 1:
+			pictures.append(await _picture_after(life, 0.3, &"sleep"))
+		pictures.append(await _picture_after(life, SECONDS_TO_SETTLE, &"sleep"))
+	pictures.pop_back()
+	_save(pictures, "sleep")
+
+
+## The way out and back in, with the window going along: the tiger stays in the
+## middle of the picture.
+func _film_prance() -> void:
+	const WAY_OUT := 2.6
+	const PICTURE_SECONDS := 0.2
+	var life := Life.new(1)
+	var prance := Prance.new()
+	prance.skip(true)
+	var pictures: Array[Image] = []
+	for should_be_here: bool in [false, true]:
+		for picture in COLUMNS * (3 if not should_be_here else 4):
+			for frame in roundi(PICTURE_SECONDS / FRAME):
+				prance.advance(FRAME, should_be_here, WAY_OUT)
+				var pose := life.advance(FRAME)
+				prance.add_to(pose)
+				_tiger.apply(pose)
+			pictures.append(await _picture(&"prance"))
+	_save(pictures, "prance")
+
+
 func _film_gesture(gesture: StringName) -> void:
 	var life := Life.new(1)
 	var pictures: Array[Image] = [await _picture_after(life, SECONDS_TO_SETTLE, gesture)]
@@ -49,6 +89,10 @@ func _film_gesture(gesture: StringName) -> void:
 func _picture_after(life: Life, seconds: float, what: StringName) -> Image:
 	for frame in roundi(seconds / FRAME):
 		_tiger.apply(life.advance(FRAME))
+	return await _picture(what)
+
+
+func _picture(what: StringName) -> Image:
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var picture := get_window().get_texture().get_image()

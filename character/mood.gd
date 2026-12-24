@@ -26,8 +26,8 @@ static var all: Dictionary[StringName, Mood] = {
 		Pose.Channel.SMILE: 0.15, Pose.Channel.TAIL_LIFT: 0.2,
 	}),
 	&"thinking": Mood.new("Looking up and away, working something out.", 0.7, {
-		Pose.Channel.EYES_YAW: -0.3, Pose.Channel.EYES_PITCH: 0.28, Pose.Channel.HEAD_ROLL: -0.1,
-		Pose.Channel.HEAD_PITCH: 0.08, Pose.Channel.BROWS_DOWN: 0.3, Pose.Channel.MOUTH_ROUND: 0.25,
+		Pose.Channel.HEAD_YAW: -0.3, Pose.Channel.HEAD_ROLL: -0.1,
+		Pose.Channel.HEAD_PITCH: 0.26, Pose.Channel.BROWS_DOWN: 0.3, Pose.Channel.MOUTH_ROUND: 0.25,
 		Pose.Channel.ARM_RIGHT_RAISE: 0.7,
 	}),
 	&"worried": Mood.new("Ears back, brows drawn, something may be wrong.", 0.8, {
@@ -36,8 +36,8 @@ static var all: Dictionary[StringName, Mood] = {
 	}),
 	&"sad": Mood.new("Head down, ears drooping, for bad news.", 0.4, {
 		Pose.Channel.BROWS_SAD: 1.0, Pose.Channel.FROWN: 0.8, Pose.Channel.EAR_LEFT_BACK: 0.85,
-		Pose.Channel.EAR_RIGHT_BACK: 0.85, Pose.Channel.SQUASH: 0.08, Pose.Channel.HEAD_PITCH: -0.22,
-		Pose.Channel.EYES_PITCH: -0.12, Pose.Channel.SQUINT: 0.2, Pose.Channel.TAIL_LIFT: -0.3,
+		Pose.Channel.EAR_RIGHT_BACK: 0.85, Pose.Channel.SQUASH: 0.08, Pose.Channel.HEAD_PITCH: -0.32,
+		Pose.Channel.SQUINT: 0.2, Pose.Channel.TAIL_LIFT: -0.3,
 	}),
 	&"grumpy": Mood.new("Brows down, nose wrinkled, not amused.", 1.4, {
 		Pose.Channel.BROWS_DOWN: 1.0, Pose.Channel.FROWN: 0.6, Pose.Channel.NOSE_WRINKLE: 0.6,
@@ -57,7 +57,7 @@ static var all: Dictionary[StringName, Mood] = {
 		Pose.Channel.BLINK_LEFT: 0.55, Pose.Channel.BLINK_RIGHT: 0.55, Pose.Channel.HEAD_PITCH: -0.14,
 		Pose.Channel.SQUASH: 0.05, Pose.Channel.EAR_LEFT_BACK: 0.3, Pose.Channel.EAR_RIGHT_BACK: 0.3,
 	}),
-	ASLEEP: Mood.new("Curled up with its eyes closed.", 0.0, {
+	ASLEEP: Mood.new("Lying down, paws tucked in and eyes closed.", 0.0, {
 		Pose.Channel.BLINK_LEFT: 1.0, Pose.Channel.BLINK_RIGHT: 1.0, Pose.Channel.CURL_UP: 1.0,
 		Pose.Channel.EAR_LEFT_BACK: 0.4, Pose.Channel.EAR_RIGHT_BACK: 0.4, Pose.Channel.SMILE: 0.15,
 	}),

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/look.gd" id="script"]
+[ext_resource type="PackedScene" path="res://character/tiger/plush_tiger.tscn" id="tiger"]
+[ext_resource type="Shader" path="res://character/tiger/studio.gdshader" id="studio"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("studio")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.45
+tonemap_mode = 0
+reflected_light_source = 2
+
+[node name="Look" type="Node3D"]
+script = ExtResource("script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Tiger" parent="." instance=ExtResource("tiger")]
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 24.0
+near = 0.5
+far = 20.0
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.95
+light_angular_distance = 3.0
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 8.0
+
+[node name="RimLight" type="DirectionalLight3D" parent="."]
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 0.7

@@ -10,17 +10,14 @@ const BLINK_OPEN_SECONDS := 0.16
 const SECOND_BLINK_CHANCE := 0.15
 const LONGEST_TALK := 6.0
 const EAR_FLICK_SECONDS := 0.16
-## The eyes jump to something new and the head comes after.
 const HEAD_FOLLOW_SPEED := 4.0
-const HEAD_SHARE_OF_GAZE := 0.6
 const FARTHEST_GAZE := Vector2(0.75, 0.5)
-## Faster than this needs the full frame rate. Eyes are drawn to a face, so there
+## Faster than this needs the full frame rate. People look to a face, so there
 ## even a slow turn has to be smooth; breathing and tail swishing stay under it.
 const LIVELY_SPEED := 0.9
 const LIVELY_FACE_SPEED := 0.12
 const FACE_CHANNELS: Array[Pose.Channel] = [
 	Pose.Channel.HEAD_YAW, Pose.Channel.HEAD_PITCH, Pose.Channel.HEAD_ROLL,
-	Pose.Channel.EYES_YAW, Pose.Channel.EYES_PITCH,
 ]
 const IDLE_GESTURES: Array[StringName] = [&"tilt-head", &"settle", &"look-around"]
 ## The chest rises a little with every breath.
@@ -69,7 +66,7 @@ func talk(seconds: float) -> void:
 	_seconds_to_talk = clampf(seconds, 0.6, LONGEST_TALK)
 
 
-## Turns the eyes and head, by angles to the right and up from straight ahead.
+## Turns the head, by angles to the right and up from straight ahead.
 func look(angles: Vector2) -> void:
 	_gaze = angles.clamp(-FARTHEST_GAZE, FARTHEST_GAZE)
 
@@ -122,11 +119,8 @@ func _fidget(target: Pose, energy: float, delta: float) -> void:
 
 func _follow_gaze(target: Pose, delta: float) -> void:
 	_head_gaze = _head_gaze.lerp(_gaze, 1.0 - exp(-HEAD_FOLLOW_SPEED * delta))
-	var head := _head_gaze * HEAD_SHARE_OF_GAZE
-	target.add(Pose.Channel.HEAD_YAW, head.x)
-	target.add(Pose.Channel.HEAD_PITCH, head.y)
-	target.add(Pose.Channel.EYES_YAW, _gaze.x - head.x)
-	target.add(Pose.Channel.EYES_PITCH, _gaze.y - head.y)
+	target.add(Pose.Channel.HEAD_YAW, _head_gaze.x)
+	target.add(Pose.Channel.HEAD_PITCH, _head_gaze.y)
 
 
 ## Now and then it moves of its own accord, so it never looks like a picture.
@@ -166,7 +160,7 @@ func _flick_ears(target: Pose, delta: float) -> void:
 		_flicks_left_ear = _random.randf() < 0.5
 		_next_ear_flick = _age + _random.randf_range(4.0, 12.0)
 	if _ear_flick_age < EAR_FLICK_SECONDS:
-		target.add(Pose.Channel.EAR_LEFT_BACK if _flicks_left_ear else Pose.Channel.EAR_RIGHT_BACK, 0.8)
+		target.add(Pose.Channel.EAR_LEFT_BACK if _flicks_left_ear else Pose.Channel.EAR_RIGHT_BACK, 0.5)
 
 
 ## Blinks are added after the springs, which would make them too slow.

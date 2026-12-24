@@ -4,6 +4,14 @@ extends Node3D
 const STILL_ARGUMENT := "--still"
 ## Seconds without input before it falls asleep: --sleep-after=240
 const SLEEP_ARGUMENT := "--sleep-after="
+## In a window of fewer pixels a hair is thinner than one, and turns to speckles
+## unless it is drawn larger first.
+const SHARP_WINDOW_HEIGHT := 800
+## Logical pixels, at the normal size.
+const PIXELS_PER_METRE := 200.0
+## It leaves without knowing where it was dragged to after so many frames, which
+## is a fraction of a second.
+const MOST_FRAMES_TO_WAIT := 6
 const SECONDS_OF_TALK_PER_CHARACTER := 0.045
 
 var _desktop := Desktop.of_this_computer()
@@ -14,9 +22,14 @@ var _shown_reaction: StringName = &""
 var _shown_message: Message
 var _is_still := STILL_ARGUMENT in OS.get_cmdline_user_args()
 var _stopwatch := Stopwatch.new()
+var _prance := Prance.new()
+var _is_quitting := false
+var _frames_waited := 0
+## Asked for while it was still on its way.
+var _next_gesture: StringName = &""
 
 @onready var _click_area: ClickArea = $ClickArea
-@onready var _tiger: PlaceholderTiger = $Tiger
+@onready var _tiger: PlushTiger = $Tiger
 @onready var _camera: Camera3D = $Camera
 @onready var _cursor: Cursor = $Cursor
 @onready var _absence: Absence = $Absence
@@ -47,17 +60,17 @@ func _ready() -> void:
 
 func _connect_everything() -> void:
 	_state.fits_in_bubble = _bubble.has_room_for
-	_state.gesture_requested.connect(func(gesture: StringName) -> void: _life.play(Gesture.all[gesture]))
+	_state.gesture_requested.connect(func(gesture: StringName) -> void: _next_gesture = gesture)
 	_bubble.answered.connect(_state.messages.choose)
 	_bubble.dismissed.connect(_state.messages.dismiss)
 	_touch.clicked.connect(_on_clicked)
 	_touch.stroked.connect(_reactions.stroke)
-	_touch.dragged.connect(func() -> void: DisplayServer.window_start_drag())
+	_touch.dragged.connect(_on_dragged)
 	_touch.menu_requested.connect(_menu.open)
 	_menu.size_changed.connect(_placement.change_size)
 	_menu.hide_requested.connect(_on_hide_requested)
 	_menu.start_at_login_changed.connect(LoginItem.set_on)
-	_menu.quit_requested.connect(func() -> void: get_tree().quit())
+	_menu.quit_requested.connect(_on_quit_requested)
 
 
 func _process(delta: float) -> void:
@@ -65,16 +78,56 @@ func _process(delta: float) -> void:
 	_state.is_fullscreen_app_in_front = _desktop.is_fullscreen_app_in_front
 	if _desktop.hide_key_presses() % 2 == 1:
 		_state.toggle_by_person()
-	_state.messages.advance(_stopwatch.lap(), _state.is_visible(), not _absence.is_left_alone)
+	_come_or_go(delta)
+	_state.messages.advance(_stopwatch.lap(), _state.is_visible() and _prance.is_here(), not _absence.is_left_alone)
 	_present_message(_state.messages.current())
-	_tiger.visible = _state.is_visible()
-	_click_area.catches_clicks = _state.is_visible()
-	_draw_only_when_visible()
 	if not _state.is_visible():
+		_next_gesture = &""
+	_tiger.visible = _prance.is_in_view()
+	_click_area.catches_clicks = _prance.is_here()
+	_draw_only_when_visible()
+	if not _prance.is_here():
 		_menu.close()
-		return
-	if not _is_still:
+	if not _is_still and not _prance.is_away():
 		_live(delta)
+
+
+## The window goes along with the tiger as far as it can, and stays at the edge
+## of the screen while the tiger goes on.
+func _come_or_go(delta: float) -> void:
+	if not _placement.is_in_place():
+		return
+	var should_be_here := _state.is_visible() and not _is_quitting
+	if should_be_here:
+		_frames_waited = 0
+	var was_here := _prance.is_here()
+	if _is_still:
+		_prance.skip(should_be_here)
+	elif _prance.is_here() and not should_be_here and not _is_ready_to_leave():
+		return
+	var pixels_per_metre := PIXELS_PER_METRE * _placement.size_factor()
+	_prance.advance(delta, should_be_here, _placement.way_out() / pixels_per_metre)
+	if _prance.is_here() and not was_here:
+		print_verbose("sat down in its place")
+	var rest := _placement.move_aside(_prance.shift * pixels_per_metre) / pixels_per_metre
+	# Moves the whole picture, exactly as if the window had gone along.
+	var picture_shift := -rest * _camera.near / _camera.position.z
+	# Setting it draws a new frame, also of an avatar that is hidden.
+	if not is_equal_approx(picture_shift, _camera.frustum_offset.x):
+		_camera.frustum_offset.x = picture_shift
+	if _is_quitting and _prance.is_away():
+		get_tree().quit()
+
+
+## It may have been dragged a moment ago, and has to come back to that place.
+func _is_ready_to_leave() -> bool:
+	if _frames_waited == 0:
+		_desktop.refresh_window_corner()
+	_frames_waited += 1
+	if _desktop.is_refreshing_window_corner() and _frames_waited <= MOST_FRAMES_TO_WAIT:
+		return false
+	_frames_waited = 0
+	return true
 
 
 func _live(delta: float) -> void:
@@ -87,8 +140,14 @@ func _live(delta: float) -> void:
 	_life.mood = _mood_to_show(reaction)
 	_state.is_asleep = _life.mood == Mood.ASLEEP
 	_life.look(_gaze())
-	_tiger.apply(_life.advance(delta))
-	FrameRate.set_lively(_life.is_lively())
+	if _next_gesture and _prance.is_here():
+		print_verbose("gesture: ", _next_gesture)
+		_life.play(Gesture.all[_next_gesture])
+		_next_gesture = &""
+	var pose := _life.advance(delta)
+	_prance.add_to(pose)
+	_tiger.apply(pose)
+	FrameRate.set_lively(_life.is_lively() or not _prance.is_here())
 
 
 ## A message wakes it up: nobody talks in their sleep.
@@ -122,16 +181,17 @@ func _present_message(message: Message) -> void:
 ## empty window that is not drawn again until something changes. Stopping the
 ## rendering server instead makes Godot think its Wayland window is gone.
 func _draw_only_when_visible() -> void:
-	OS.low_processor_usage_mode = not _state.is_visible()
-	if _state.is_visible():
-		return
-	FrameRate.set_hidden()
+	OS.low_processor_usage_mode = _prance.is_away()
+	if _prance.is_away():
+		FrameRate.set_hidden()
 
 
 ## Makes one unit of the interface and the pointer a logical pixel, or more when
 ## the person made the avatar bigger.
 func _fit_to_window() -> void:
 	get_window().content_scale_factor = _desktop.pixels_per_logical_pixel() * _placement.size_factor()
+	var is_sharp := get_window().size.y >= SHARP_WINDOW_HEIGHT or PlushTiger.THIN_FUR_ARGUMENT in OS.get_cmdline_user_args()
+	get_viewport().scaling_3d_scale = 1.0 if is_sharp else 2.0
 	_click_area.refresh()
 
 
@@ -140,6 +200,16 @@ func _on_clicked() -> void:
 		_menu.close()
 	else:
 		_reactions.click()
+
+
+func _on_dragged() -> void:
+	if _prance.is_here():
+		DisplayServer.window_start_drag()
+
+
+func _on_quit_requested() -> void:
+	_menu.close()
+	_is_quitting = true
 
 
 func _on_hide_requested() -> void:

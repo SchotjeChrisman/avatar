@@ -5,7 +5,7 @@ extends RefCounted
 
 static var all: Dictionary[StringName, Gesture] = {
 	&"wave": Gesture.new("Raises a paw and waves hello or goodbye.", {
-		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.35, 2.3, 0.6, 1.8, 0.85, 2.4, 1.1, 1.8, 1.35, 2.4, 1.6, 1.9, 2.1, 0.0]),
+		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.35, 2.3, 0.6, 1.4, 0.85, 2.4, 1.1, 1.4, 1.35, 2.4, 1.6, 1.6, 2.1, 0.0]),
 		Pose.Channel.HEAD_ROLL: _keys([0.0, 0.0, 0.5, 0.14, 1.6, 0.14, 2.1, 0.0]),
 		Pose.Channel.SMILE: _keys([0.0, 0.0, 0.3, 0.7, 1.7, 0.7, 2.2, 0.0]),
 	}),
@@ -23,10 +23,10 @@ static var all: Dictionary[StringName, Gesture] = {
 		Pose.Channel.SMILE: _keys([0.0, 0.0, 0.3, 0.8, 0.9, 0.8, 1.3, 0.0]),
 	}),
 	&"celebrate": Gesture.new("Both paws up, bouncing: it worked.", {
-		Pose.Channel.ARM_LEFT_RAISE: _keys([0.0, 0.0, 0.3, 2.5, 0.6, 2.0, 0.9, 2.5, 1.2, 2.0, 1.5, 2.5, 2.1, 0.0]),
-		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.3, 2.5, 0.6, 2.0, 0.9, 2.5, 1.2, 2.0, 1.5, 2.5, 2.1, 0.0]),
+		Pose.Channel.ARM_LEFT_RAISE: _keys([0.0, 0.0, 0.3, 2.5, 0.6, 2.2, 0.9, 2.5, 1.2, 2.2, 1.5, 2.5, 2.1, 0.0]),
+		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.3, 2.5, 0.6, 2.2, 0.9, 2.5, 1.2, 2.2, 1.5, 2.5, 2.1, 0.0]),
 		Pose.Channel.HOP: _keys([0.2, 0.0, 0.4, 0.16, 0.6, 0.0, 0.8, 0.16, 1.0, 0.0, 1.2, 0.16, 1.4, 0.0]),
-		Pose.Channel.SQUASH: _keys([0.0, 0.0, 0.15, 0.12, 0.4, -0.08, 0.62, 0.12, 0.8, -0.08, 1.02, 0.12, 1.2, -0.08, 1.42, 0.14, 1.8, 0.0]),
+		Pose.Channel.SQUASH: _keys([0.0, 0.0, 0.15, 0.12, 0.4, -0.08, 0.62, 0.08, 0.8, -0.08, 1.02, 0.08, 1.2, -0.08, 1.42, 0.14, 1.8, 0.0]),
 		Pose.Channel.SMILE: _keys([0.0, 0.0, 0.2, 1.0, 1.8, 1.0, 2.3, 0.0]),
 		Pose.Channel.MOUTH_OPEN: _keys([0.0, 0.0, 0.3, 0.6, 1.7, 0.6, 2.1, 0.0]),
 	}),
@@ -48,8 +48,8 @@ static var all: Dictionary[StringName, Gesture] = {
 		Pose.Channel.EAR_RIGHT_BACK: _keys([0.2, 0.0, 0.8, 0.8, 1.6, 0.8, 2.2, 0.0]),
 	}),
 	&"shrug": Gesture.new("Paws out, no idea.", {
-		Pose.Channel.ARM_LEFT_RAISE: _keys([0.0, 0.0, 0.35, 1.1, 1.0, 1.1, 1.5, 0.0]),
-		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.35, 1.1, 1.0, 1.1, 1.5, 0.0]),
+		Pose.Channel.ARM_LEFT_RAISE: _keys([0.0, 0.0, 0.35, 1.8, 1.0, 1.8, 1.5, 0.0]),
+		Pose.Channel.ARM_RIGHT_RAISE: _keys([0.0, 0.0, 0.35, 1.8, 1.0, 1.8, 1.5, 0.0]),
 		Pose.Channel.HEAD_ROLL: _keys([0.0, 0.0, 0.4, -0.22, 1.0, -0.22, 1.5, 0.0]),
 		Pose.Channel.BROWS_UP: _keys([0.0, 0.0, 0.3, 0.9, 1.0, 0.9, 1.5, 0.0]),
 		Pose.Channel.FROWN: _keys([0.0, 0.0, 0.3, 0.4, 1.0, 0.4, 1.4, 0.0]),
@@ -75,7 +75,6 @@ static var all: Dictionary[StringName, Gesture] = {
 	}),
 	&"look-around": Gesture.new("Looks left, then right.", {
 		Pose.Channel.HEAD_YAW: _keys([0.0, 0.0, 0.6, -0.55, 1.3, -0.55, 2.1, 0.55, 2.8, 0.55, 3.4, 0.0]),
-		Pose.Channel.EYES_YAW: _keys([0.0, 0.0, 0.3, -0.4, 1.3, -0.3, 1.7, 0.4, 2.8, 0.3, 3.2, 0.0]),
 	}),
 	&"tilt-head": Gesture.new("Tilts its head, puzzled.", {
 		Pose.Channel.HEAD_ROLL: _keys([0.0, 0.0, 0.5, 0.3, 1.6, 0.3, 2.2, 0.0]),

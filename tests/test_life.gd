@@ -102,15 +102,14 @@ func test_a_gesture_moves_and_then_ends() -> void:
 		check(not life.is_playing(), "%s ends" % gesture)
 
 
-func test_eyes_reach_a_new_place_before_the_head() -> void:
+func test_the_head_turns_calmly_to_a_new_place() -> void:
 	var life := Life.new(6)
 	_run(life, 1.0)
 	life.look(Vector2(0.6, 0.0))
-	var soon := _run(life, 0.2)[-1]
-	check(_value(soon, Pose.Channel.EYES_YAW) > 0.3, "the eyes are there")
-	check(_value(soon, Pose.Channel.HEAD_YAW) < 0.25, "the head is still on its way")
+	var soon := _run(life, 0.1)[-1]
+	check(_value(soon, Pose.Channel.HEAD_YAW) < 0.3, "the head is still on its way")
 	var later := _run(life, 2.0)[-1]
-	check(_value(later, Pose.Channel.HEAD_YAW) > 0.25, "the head has followed")
+	check(_value(later, Pose.Channel.HEAD_YAW) > 0.45, "the head looks straight at it")
 
 
 func test_the_gaze_stays_within_what_a_neck_can_do() -> void:

@@ -8,5 +8,8 @@ status=0
 find . -name '*.gd' -not -path './.godot/*' -not -path './build/*' -not -path './tests/backdrop/*' -print0 |
 	xargs -0 -n 1 -P 4 dev/type_check.sh && echo "scripts: all type-checked" || status=1
 # A suite that does not compile would leave the runner waiting forever.
-timeout 60 godot --headless --script res://tests/run.gd || status=1
+test_log=$(timeout 120 godot --headless --script res://tests/run.gd 2>&1) || status=1
+echo "$test_log"
+# A script error ends a test early, and what it checked before that passed.
+if echo "$test_log" | grep -q 'SCRIPT ERROR'; then status=1; fi
 exit "$status"

@@ -21,8 +21,6 @@ const FEEL: Dictionary[Pose.Channel, Vector2] = {
 	Pose.Channel.HEAD_YAW: Vector2(14.0, 0.9),
 	Pose.Channel.HEAD_PITCH: Vector2(14.0, 0.9),
 	Pose.Channel.HEAD_ROLL: Vector2(9.0, 0.8),
-	Pose.Channel.EYES_YAW: Vector2(28.0, 1.0),
-	Pose.Channel.EYES_PITCH: Vector2(28.0, 1.0),
 	Pose.Channel.LEAN: Vector2(14.0, 0.6),
 	Pose.Channel.ARM_LEFT_RAISE: Vector2(20.0, 0.7),
 	Pose.Channel.ARM_RIGHT_RAISE: Vector2(20.0, 0.7),
