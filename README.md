@@ -9,14 +9,24 @@ A plush tiger that lives on the desktop, above every app, on Linux (Wayland) and
 Linux, with Nix:
 
 ```sh
-nix run github:SchotjeChrisman/avatar
+nix run github:SchotjeChrisman/avatar              # try it
+nix profile install github:SchotjeChrisman/avatar  # install it, with the avatar command
 ```
 
-macOS on Apple silicon: build `build/macos/Avatar.zip` as described under Development, unpack it and open the app. It has no Dock icon; its icon in the menu bar has Quit, and so has a right click on the avatar.
+On NixOS, add `github:SchotjeChrisman/avatar` to the inputs of your flake and `avatar.packages.x86_64-linux.default` to `environment.systemPackages`.
+
+macOS on Apple silicon: install it from this repository with [Git Market](https://github.com/SchotjeChrisman/git-market), which also updates it. Or download the zip of the [latest release](https://github.com/SchotjeChrisman/avatar/releases/latest), unpack it and move the app to Applications. It is not notarized by Apple, so the first time macOS refuses to open a downloaded copy until you allow it in System Settings, under Privacy & Security.
+
+It has no Dock icon; its icon in the menu bar has Quit, and so has a right click on the avatar.
 
 ## The `avatar` command
 
-Any program or AI system that can run a command can use the avatar. The Nix package has it next to the app, the Mac zip has it next to `Avatar.app`: put it in a folder on your `PATH`.
+Any program or AI system that can run a command can use the avatar. The Nix package puts it on your `PATH`. On macOS it is inside the app; link it once to a folder on your `PATH`, and it stays up to date with the app:
+
+```sh
+sudo mkdir -p /usr/local/bin
+sudo ln -sf /Applications/Avatar.app/Contents/Helpers/avatar /usr/local/bin/avatar
+```
 
 ```sh
 avatar say "The build is green" --mood happy --from Builder
@@ -80,9 +90,12 @@ dev/run.sh dev/live_check.sh menu       # dragging, resizing, hiding and quittin
 dev/run.sh dev/live_check.sh hyprland   # fullscreen apps and remembering its place
 dev/run.sh dev/film.sh             # contact sheets of every mood and gesture, into build/film/
 dev/run.sh dev/look.sh             # the tiger from a few sides and close up, into build/look/
+dev/run.sh dev/icon.sh             # the app's icon, after a change to the tiger's face
 dev/run.sh dev/export.sh           # the Linux program and the Mac app, into build/
 ```
 
 Without a graphics card the full fur takes seconds to draw, so the checks start the app with `-- --thin-fur`. With `-- --measure` it writes down how long the graphics card works on a frame.
+
+GitHub runs the checks, builds the Nix package and starts the Mac app on a real Mac for every push. To release, raise `config/version` in `project.godot`, commit, and push a tag with that version, such as `v0.1.0`.
 
 `dev/desktop_test.sh` puts the avatar over another app's window, clicks on and beside the tiger, and leaves its screenshots and logs in `build/`.
