@@ -30,14 +30,15 @@ func current() -> Message:
 
 
 ## can_show is false while nothing may appear, is_watched while nobody is there.
-func advance(delta: float, can_show: bool, is_watched: bool) -> void:
+## A message that is still being read aloud stays until the end.
+func advance(delta: float, can_show: bool, is_watched: bool, is_being_read := false) -> void:
 	for message in _messages:
 		message.seconds_to_answer -= delta
 		if message.seconds_to_answer <= 0.0:
 			message.outcome = Message.Outcome.TIMED_OUT
 	if _is_front_on_screen and can_show and is_watched and not _messages.is_empty():
 		_messages[0].seconds_to_show -= delta
-		if _messages[0].seconds_to_show <= 0.0 and not _messages[0].is_over():
+		if _messages[0].seconds_to_show <= 0.0 and not is_being_read and not _messages[0].is_over():
 			_messages[0].outcome = Message.Outcome.SHOWN
 	_drop_finished()
 	_is_front_on_screen = can_show and not _messages.is_empty()

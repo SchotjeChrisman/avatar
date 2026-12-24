@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Plays PipeWire's player for checks: keeps what it plays and takes as long,
+or hangs when there is a file of that name in the folder."""
+
+import os
+import shutil
+import sys
+import time
+import wave
+
+[sound] = sys.argv[1:]
+shutil.copy(sound, os.environ["PLAYED_FOLDER"])
+if os.path.exists(os.path.join(os.environ["PLAYED_FOLDER"], "hang")):
+    time.sleep(600)
+with wave.open(sound) as recording:
+    time.sleep(recording.getnframes() / recording.getframerate())

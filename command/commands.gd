@@ -203,7 +203,15 @@ func _message_from(arguments: Arguments) -> Message:
 	message.sender = _name(arguments)
 	if arguments.has("mood"):
 		message.mood = _known_mood(arguments.value_of("mood"))
+	if arguments.has("lang"):
+		message.language = _known_language(arguments.value_of("lang"))
 	return message
+
+
+func _known_language(word: String) -> String:
+	if word not in SpeechText.LANGUAGES:
+		_error = "unknown language '%s'. Languages: %s" % [_shortened(word), ", ".join(SpeechText.LANGUAGES)]
+	return word
 
 
 func _name(arguments: Arguments) -> String:

@@ -29,6 +29,16 @@ sleep 3
 screencapture -x "$picture"
 kill -0 "$process" || { echo "FAIL  it stopped while talking"; cat "$log"; exit 1; }
 echo "ok    it talks"
+seconds_left=30
+until grep -q "made a sentence" "$log"; do
+	seconds_left=$((seconds_left - 1))
+	[ "$seconds_left" -gt 0 ] || { echo "FAIL  it has no voice"; cat "$log"; exit 1; }
+	sleep 1
+done
+sleep 4
+# This Mac may have nothing to play sound with, so what follows is only shown.
+grep -E "made a sentence|reading aloud|read to the end|afplay" "$log"
+echo "ok    it has a voice"
 "$avatar" clear
 
 set -- $("$desktop" window)

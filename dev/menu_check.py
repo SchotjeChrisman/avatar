@@ -4,12 +4,13 @@ import json
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 from live_avatar import LiveAvatar
 
 CHEST = (344, 520)
 # Rows of the menu, from its lower edge at y 236 in the window.
-QUIT, HIDE, SIZES = 212, 175, 139
+QUIT, MUTE, HIDE, SIZES = 212, 175, 139, 102
 
 
 def window_rect():
@@ -71,6 +72,15 @@ avatar.report((code, text) == (0, "visible"), "the hide key can")
 mark = len(avatar.log())
 avatar.report(avatar.wait_for_log("sat down in its place", 25, mark), "and it comes back")
 avatar.wait_for_fits(3)
+muted = Path("/tmp/home/.local/share/godot/app_userdata/Avatar/is_muted")
+for is_muted, name in (True, "Mute silences it, also the next time"), (False, "Unmute gives its voice back"):
+    open_menu(x + 305, y + 650)
+    avatar.picture(f"muted-{not is_muted}")
+    click(x + round(244 * 1.25), y + round(MUTE * 1.25))
+    time.sleep(1)
+    avatar.report(muted.exists() == is_muted, name)
+    click(*BELLY)
+    time.sleep(1)
 avatar.report(open_menu(x + 305, y + 650), "the menu opens again")
 click(x + round(244 * 1.25), y + round(QUIT * 1.25))
 try:

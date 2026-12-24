@@ -9,6 +9,7 @@ const BLINK_CLOSE_SECONDS := 0.07
 const BLINK_OPEN_SECONDS := 0.16
 const SECOND_BLINK_CHANCE := 0.15
 const LONGEST_TALK := 6.0
+const WIDEST_TALK := 0.7
 const EAR_FLICK_SECONDS := 0.16
 const HEAD_FOLLOW_SPEED := 4.0
 const FARTHEST_GAZE := Vector2(0.75, 0.5)
@@ -44,6 +45,7 @@ var _is_idle_gesture := false
 var _next_idle_gesture := 12.0
 var _idle_gesture_count := 0
 var _seconds_to_talk := 0.0
+var _voice_opening := 0.0
 var _gaze := Vector2.ZERO
 var _head_gaze := Vector2.ZERO
 
@@ -67,6 +69,12 @@ func is_playing() -> bool:
 ## Moves its mouth as if it says something.
 func talk(seconds: float) -> void:
 	_seconds_to_talk = clampf(seconds, 0.6, LONGEST_TALK)
+
+
+## Moves its mouth with a real voice, from 0 for closed to 1, for one frame.
+func speak(opening: float) -> void:
+	_seconds_to_talk = 0.0
+	_voice_opening = opening
 
 
 ## Turns the head, by angles to the right and up from straight ahead.
@@ -149,12 +157,14 @@ func _continue_gesture(target: Pose, delta: float) -> void:
 
 
 func _talk(target: Pose, delta: float) -> void:
+	target.add(Pose.Channel.MOUTH_OPEN, WIDEST_TALK * _voice_opening)
+	_voice_opening = 0.0
 	if _seconds_to_talk <= 0.0:
 		return
 	_seconds_to_talk -= delta
 	# Two rhythms together sound out syllables of different lengths.
 	var opening := 0.5 + 0.3 * sin(_age * 25.0) + 0.2 * sin(_age * 11.0)
-	target.add(Pose.Channel.MOUTH_OPEN, 0.7 * opening)
+	target.add(Pose.Channel.MOUTH_OPEN, WIDEST_TALK * opening)
 
 
 func _flick_ears(target: Pose, delta: float) -> void:

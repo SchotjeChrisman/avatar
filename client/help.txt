@@ -2,14 +2,14 @@ avatar - talk to the person at this computer through the character on their desk
 
 Usage: avatar COMMAND [ARGUMENTS] [--json]
 
-  say "TEXT" [--mood MOOD] [--for TIME] [--from NAME]
+  say "TEXT" [--mood MOOD] [--for TIME] [--from NAME] [--lang en|nl]
       Shows a speech bubble and returns at once. Up to 250 characters of plain
       text; line breaks are fine as long as it fits in the bubble. Without --for it stays as long as it
       takes to read. Prints "shown", or what it waits for: a waiting message is
       no error. A mood given here lasts as long as the message.
 
   ask "QUESTION" --option A --option B [--option C] [--option D]
-      [--mood MOOD] [--from NAME] [--timeout TIME]
+      [--mood MOOD] [--from NAME] [--timeout TIME] [--lang en|nl]
       Shows 2 to 4 buttons, waits, and prints the option the person clicked.
       Options are up to 24 characters. Waits 5 minutes unless --timeout says
       otherwise, also while the question cannot be shown yet, then exits with 4.
@@ -29,10 +29,16 @@ Usage: avatar COMMAND [ARGUMENTS] [--json]
   --from NAME        Who is talking, shown above the text. Always give it, so the
                      person knows, and so clear --from can take it back.
   --for, --timeout   A time from 1s to 1h: 10s, 2m, 1h.
+  --lang             The language of the text, en or nl, to read it aloud well.
+                     Without it, a guess from the words.
   --json             Prints one line of JSON, also for errors:
                      {"ok":true,"code":0,...} or {"ok":false,"code":4,"error":"..."}
   --                 What follows is text, even if it starts with a dash. Goes
                      last, after the options.
+
+The character reads messages and questions aloud, in English or Dutch, unless
+the person muted it. Write what sounds natural: plain sentences in one of those
+languages, without paths, code or long numbers.
 
 Messages appear one at a time, in the order they came. They wait while the
 character is hidden or a fullscreen app is in front; status tells why. While

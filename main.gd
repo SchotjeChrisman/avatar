@@ -41,6 +41,7 @@ var _next_gesture: StringName = &""
 @onready var _cursor: Cursor = $Cursor
 @onready var _absence: Absence = $Absence
 @onready var _hearing: Hearing = $Hearing
+@onready var _voice: Voice = $Voice
 @onready var _bubble: SpeechBubble = $Overlay/SpeechBubble
 @onready var _menu: AvatarMenu = $Overlay/Menu
 @onready var _touch: Touch = $Touch
@@ -58,6 +59,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	_placement.start()
+	_voice.start()
 	get_window().size_changed.connect(_fit_to_window)
 	_fit_to_window()
 	for argument in OS.get_cmdline_user_args():
@@ -72,6 +74,7 @@ func _ready() -> void:
 
 
 func _connect_everything() -> void:
+	_menu.is_muted = _voice.is_muted
 	_state.fits_in_bubble = _bubble.has_room_for
 	_state.gesture_requested.connect(func(gesture: StringName) -> void: _next_gesture = gesture)
 	_bubble.answered.connect(_state.messages.choose)
@@ -82,6 +85,7 @@ func _connect_everything() -> void:
 	_touch.menu_requested.connect(_menu.open)
 	_menu.size_changed.connect(_on_size_changed)
 	_menu.hide_requested.connect(_on_toggle_requested)
+	_menu.mute_changed.connect(_on_mute_changed)
 	_menu.start_at_login_changed.connect(_on_start_at_login_changed)
 	_menu.quit_requested.connect(_on_quit_requested)
 
@@ -90,9 +94,11 @@ func _add_menu_bar_icon() -> void:
 	_menu_bar_icon = MenuBarIcon.new()
 	_menu_bar_icon.toggle_requested.connect(_on_toggle_requested)
 	_menu_bar_icon.size_changed.connect(_on_size_changed)
+	_menu_bar_icon.mute_changed.connect(_on_mute_changed)
 	_menu_bar_icon.start_at_login_changed.connect(_on_start_at_login_changed)
 	_menu_bar_icon.quit_requested.connect(_on_quit_requested)
 	_menu_bar_icon.show_start_at_login(LoginItem.is_on())
+	_menu_bar_icon.show_muted(_voice.is_muted)
 	add_child(_menu_bar_icon)
 
 
@@ -102,12 +108,15 @@ func _process(delta: float) -> void:
 	if _desktop.hide_key_presses() % 2 == 1:
 		_state.toggle_by_person()
 	_come_or_go(delta)
-	_state.messages.advance(_stopwatch.lap(), _state.is_visible() and _prance.is_here(), not _absence.is_left_alone)
+	_state.messages.advance(_stopwatch.lap(), _state.is_visible() and _prance.is_here(), not _absence.is_left_alone, _voice.is_reading())
 	_present_message(_state.messages.current())
+	if _desktop.is_in_call and _voice.is_reading():
+		_voice.stop()
 	if not _state.is_visible():
 		_next_gesture = &""
 	_tiger.visible = _prance.is_in_view()
-	_hearing.is_wanted = _prance.is_here() and not _is_still
+	# Or it would dance to its own voice.
+	_hearing.is_wanted = _prance.is_here() and not _is_still and not _voice.is_audible()
 	_click_area.catches_clicks = _prance.is_here()
 	_draw_only_when_visible()
 	if _menu_bar_icon != null:
@@ -173,6 +182,8 @@ func _live(delta: float) -> void:
 		print_verbose("gesture: ", _next_gesture)
 		_life.play(Gesture.all[_next_gesture])
 		_next_gesture = &""
+	if _voice.is_reading():
+		_life.speak(_voice.opening())
 	var pose := _life.advance(delta)
 	_prance.add_to(pose)
 	_tiger.apply(pose)
@@ -225,7 +236,12 @@ func _present_message(message: Message) -> void:
 	_bubble.present(message)
 	_click_area.refresh()
 	print_verbose("bubble: ", message.text.c_escape() if message else "none")
-	if message != null:
+	_life.speak(0.0)
+	if message == null or _desktop.is_in_call:
+		_voice.stop()
+	else:
+		_voice.read(message.text, message.language)
+	if message != null and not _voice.is_reading():
 		_life.talk(message.text.length() * SECONDS_OF_TALK_PER_CHARACTER)
 
 
@@ -271,6 +287,13 @@ func _on_dragged() -> void:
 func _on_size_changed(steps: int) -> void:
 	if _prance.is_here():
 		_placement.change_size(steps)
+
+
+func _on_mute_changed(is_wanted: bool) -> void:
+	_voice.is_muted = is_wanted
+	_menu.is_muted = is_wanted
+	if _menu_bar_icon != null:
+		_menu_bar_icon.show_muted(is_wanted)
 
 
 func _on_start_at_login_changed(is_wanted: bool) -> void:

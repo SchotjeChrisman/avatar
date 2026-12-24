@@ -20,6 +20,13 @@ func _start() -> void:
 	_state = AvatarState.new()
 
 
+func test_the_sender_can_tell_the_language() -> void:
+	_start()
+	check(_ask(["ask", "Merge?", "--option", "Ja", "--option", "Nee", "--lang", "nl"]).language == "nl", "Dutch")
+	_start()
+	check(_ask(["ask", "Merge?", "--option", "a", "--option", "b"]).language == "", "not told")
+
+
 func test_wrong_command_lines_say_what_is_right_and_change_nothing() -> void:
 	_start()
 	var wrong: Dictionary[String, PackedStringArray] = {
@@ -33,6 +40,7 @@ func test_wrong_command_lines_say_what_is_right_and_change_nothing() -> void:
 		"--mood needs a value": ["say", "hello", "--mood"],
 		"--from was given twice": ["say", "hello", "--from", "a", "--from", "b"],
 		"unknown mood 'odd'. Moods: calm": ["say", "hello", "--mood", "odd"],
+		"unknown language 'fr'. Languages: en, nl": ["say", "a", "--lang", "fr"],
 		"251 characters long, at most 250": ["say", "x".repeat(251)],
 		"the text is empty": ["say", "  "],
 		"the text has control characters": ["say", "a" + char(27) + "[31m"],

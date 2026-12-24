@@ -10,8 +10,8 @@ const REPEATABLE: Array[String] = ["option"]
 
 ## What each command takes: how to write it, fewest and most words, options.
 static var known: Dictionary[String, Usage] = {
-	"say": Usage.new('avatar say "TEXT"', 1, 1, ["mood", "for", "from"]),
-	"ask": Usage.new('avatar ask "QUESTION" --option A --option B', 1, 1, ["option", "mood", "from", "timeout"]),
+	"say": Usage.new('avatar say "TEXT"', 1, 1, ["mood", "for", "from", "lang"]),
+	"ask": Usage.new('avatar ask "QUESTION" --option A --option B', 1, 1, ["option", "mood", "from", "timeout", "lang"]),
 	"mood": Usage.new("avatar mood [MOOD]", 0, 1),
 	"play": Usage.new("avatar play GESTURE", 1, 1),
 	"look": Usage.new("avatar look X Y, or: avatar look --cursor", 0, 2, ["cursor"]),

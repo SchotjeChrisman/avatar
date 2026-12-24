@@ -12,6 +12,8 @@ var text: String
 var sender := NOBODY
 ## Empty keeps the mood it is in.
 var mood: StringName = &""
+## What it is read aloud in, or empty to go by the text.
+var language := ""
 ## Answers to pick from; none for a message that is only said.
 var options: PackedStringArray = []
 ## How long it stays on screen, not counting time nobody is there to see it.

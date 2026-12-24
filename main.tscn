@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://desktop/cursor.gd" id="cursor"]
 [ext_resource type="Script" path="res://desktop/absence.gd" id="absence"]
 [ext_resource type="Script" path="res://hearing/hearing.gd" id="hearing"]
+[ext_resource type="Script" path="res://voice/voice.gd" id="voice"]
 [ext_resource type="Script" path="res://command/command_server.gd" id="command_server"]
 [ext_resource type="Script" path="res://bubble/speech_bubble.gd" id="speech_bubble"]
 [ext_resource type="Script" path="res://desktop/touch.gd" id="touch"]
@@ -81,6 +82,9 @@ script = ExtResource("menu")
 
 [node name="Hearing" type="Node" parent="."]
 script = ExtResource("hearing")
+
+[node name="Voice" type="Node" parent="."]
+script = ExtResource("voice")
 
 [node name="Touch" type="Node" parent="."]
 script = ExtResource("touch")
