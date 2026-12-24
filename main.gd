@@ -4,6 +4,8 @@ extends Node3D
 const STILL_ARGUMENT := "--still"
 ## Seconds without input before it falls asleep: --sleep-after=240
 const SLEEP_ARGUMENT := "--sleep-after="
+## Writes down how long the graphics card works on a frame.
+const MEASURE_ARGUMENT := "--measure"
 ## In a window of fewer pixels a hair is thinner than one, and turns to speckles
 ## unless it is drawn larger first.
 const SHARP_WINDOW_HEIGHT := 800
@@ -54,6 +56,8 @@ func _ready() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with(SLEEP_ARGUMENT):
 			_absence.after_seconds = argument.trim_prefix(SLEEP_ARGUMENT).to_int()
+	if MEASURE_ARGUMENT in OS.get_cmdline_user_args():
+		add_child(GraphicsLoad.new())
 	_connect_everything()
 	_command_server.start(_state)
 
