@@ -16,7 +16,7 @@ mv "$folder/voice" "$app/Contents/Resources/voice"
 
 # From the inside out: the app's signature covers those of its parts.
 codesign --force --sign - "$app/Contents/Helpers/avatar" \
-	"$app/Contents/Resources/voice/macos/libonnxruntime.dylib" "$app/Contents/Resources/voice/macos/sherpa-onnx-offline-tts"
+	"$app/Contents/Resources/voice/macos/libonnxruntime.1.dylib" "$app/Contents/Resources/voice/macos/speak"
 codesign --force --sign - --preserve-metadata=entitlements,flags "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 

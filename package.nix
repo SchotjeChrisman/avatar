@@ -18,19 +18,22 @@
 let
   inherit (godotPackages_4_8) godot;
   # The same files as in voice/fetch.sh, which checks them again.
-  voiceArchive =
-    path: sha256:
-    let
-      url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/${path}";
-    in
-    {
-      name = baseNameOf path;
-      path = fetchurl { inherit url sha256; };
-    };
-  voiceArchives = linkFarm "avatar-voice" [
-    (voiceArchive "tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2" "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427")
-    (voiceArchive "v2.0.4/sherpa-onnx-v2.0.4-linux-x64-shared.tar.bz2" "941e4d2617bd6cc7a57c0b5db13d1066cecaf1972c500e885bbfd754d441f4d0")
-  ];
+  voiceFiles = linkFarm "avatar-voice" (
+    lib.mapAttrsToList
+      (url: sha256: {
+        name = baseNameOf url;
+        path = fetchurl { inherit url sha256; };
+      })
+      {
+        "https://huggingface.co/onnx-community/chatterbox-multilingual-ONNX/resolve/452d3f434aa592098f1eedac9099f33642ab2da5/onnx/embed_tokens.onnx" = "f785819ca4f6271262d5bb8971d62796c3a909e3b031982c113dbe83a4c3b854";
+        "https://huggingface.co/onnx-community/chatterbox-multilingual-ONNX/resolve/452d3f434aa592098f1eedac9099f33642ab2da5/onnx/embed_tokens.onnx_data" = "2a15f7dd73b2ee47f6edf87740324011594b5a528ed6471ae55e327ed6cad68c";
+        "https://huggingface.co/onnx-community/chatterbox-multilingual-ONNX/resolve/452d3f434aa592098f1eedac9099f33642ab2da5/onnx/language_model_q4.onnx" = "7f8cdca83b2493536cbf3acf421199808a3d68736f55f4eabd20ef8a99da4313";
+        "https://huggingface.co/onnx-community/chatterbox-multilingual-ONNX/resolve/452d3f434aa592098f1eedac9099f33642ab2da5/onnx/language_model_q4.onnx_data" = "e79ab8784122a501718868b9631ff46e151c552d9b24e50f25d721f375e3526c";
+        "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/onnx/conditional_decoder_q4.onnx" = "dccb7a6cea3472dc7f7d070eeb70ade18e6327fb4ec61a3d62cf211bfed90ea2";
+        "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/onnx/conditional_decoder_q4.onnx_data" = "b5c5317e0b79a1a19dd3d5e2b2091ea06b15716716ab801a54eaeb906c6971ec";
+        "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-linux-x64-1.32.0.tgz" = "bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503";
+      }
+  );
 in
 stdenv.mkDerivation {
   pname = "avatar";
@@ -93,9 +96,11 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
     export HOME=$TMPDIR AVATAR_PLATFORMS=linux
-    AVATAR_VOICE_ARCHIVES=${voiceArchives} voice/fetch.sh
+    AVATAR_VOICE_FILES=${voiceFiles} voice/fetch.sh
     dev/import.sh
     client/build.sh
+    voice/speaker/build.sh
+    rm -r voice/bin/archives voice/bin/include voice/speaker
     runHook postBuild
   '';
 

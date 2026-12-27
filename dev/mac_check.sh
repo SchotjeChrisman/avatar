@@ -29,7 +29,7 @@ sleep 3
 screencapture -x "$picture"
 kill -0 "$process" || { echo "FAIL  it stopped while talking"; cat "$log"; exit 1; }
 echo "ok    it talks"
-seconds_left=30
+seconds_left=60
 until grep -q "made a sentence" "$log"; do
 	seconds_left=$((seconds_left - 1))
 	[ "$seconds_left" -gt 0 ] || { echo "FAIL  it has no voice"; cat "$log"; exit 1; }

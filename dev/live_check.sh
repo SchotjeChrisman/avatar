@@ -7,7 +7,7 @@
 #   menu       dragging, resizing, hiding and quitting
 #   hyprland   fullscreen apps and remembering its place, with a stand-in
 #   media      music and video, with stand-ins for Hyprland and PipeWire
-#   voice      reading aloud, with a stand-in for PipeWire; needs voice/fetch.sh
+#   voice      reading aloud, with a stand-in for PipeWire; needs voice/fetch.sh and voice/speaker/build.sh
 set -eu
 output=/work/build/$1
 mkdir -p "$output"

@@ -52,7 +52,7 @@ Drag the avatar to move it. A right click opens a menu to make it smaller or big
 
 The tiger reads its messages aloud, in English or Dutch: the language given with `--lang en` or `--lang nl`, or else the one the text looks like. The voice is made by a computer, on your own computer: no text leaves it. Mute in the menu silences it, also the next time it starts, and on macOS it stays silent while an app is in a call. A message stays on screen until it has been read. On Linux it needs `pw-play` of PipeWire.
 
-The voice is one of the ready-made voices of [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), played a little lower, and [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) speaks with it. Their licenses are in `voice/licenses`; the one of Supertonic 3 also has rules about what its voices may be used for.
+The voice is that of a boy who does not exist: [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) made him up from a description, and [Chatterbox](https://github.com/resemble-ai/chatterbox) speaks with his voice, through [ONNX Runtime](https://onnxruntime.ai). The licenses of the last two are in `voice/licenses`. The voice takes about 750 MB of disk, and several hundred MB of memory only while it makes a sentence, which starts a few seconds after the message appears. On macOS it needs version 14 or newer.
 
 ### Music and video
 
@@ -95,7 +95,7 @@ Everything runs in a container, without a GPU or a display.
 
 ```sh
 podman build -t avatar-dev dev
-voice/fetch.sh                     # downloads the voice, 200 MB, for export.sh and the voice check
+voice/fetch.sh                     # downloads the voice, 700 MB, for export.sh and the voice check
 dev/run.sh dev/check.sh            # type checks and unit tests
 dev/run.sh dev/desktop_test.sh 1.5 # the real window on a headless desktop, at a screen scale
 dev/run.sh dev/live_check.sh movement   # it moves, and looks at a cursor outside its window

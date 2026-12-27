@@ -4,6 +4,8 @@ class_name SpeechText
 const LANGUAGES: PackedStringArray = ["en", "nl"]
 ## Shorter parts are read together with the next one.
 const SHORTEST_PART := 40
+## The voice loses its way in a longer one.
+const LONGEST_PART := 200
 ## Common words that only one of the two languages has.
 const DUTCH_WORDS: PackedStringArray = [
 	"aan", "achter", "al", "alle", "alles", "als", "ben", "bent", "bij", "daar", "dan", "dat", "de", "deze", "die",
@@ -51,8 +53,22 @@ static func parts_of(text: String) -> PackedStringArray:
 
 ## Leaves out what has nothing to pronounce, such as a row of emoji.
 static func _add(parts: PackedStringArray, part: String) -> void:
-	if not _words_of(part).is_empty():
-		parts.append(part.strip_edges())
+	var rest := part.strip_edges()
+	while rest.length() > LONGEST_PART:
+		var end := _pause_in(rest.left(LONGEST_PART))
+		_add(parts, rest.left(end))
+		rest = rest.substr(end).strip_edges()
+	if not _words_of(rest).is_empty():
+		parts.append(rest)
+
+
+## Where a sentence that is too long can best be cut: after a comma, or else between words.
+static func _pause_in(text: String) -> int:
+	for pause: String in [", ", " "]:
+		var place := text.rfind(pause)
+		if place >= SHORTEST_PART:
+			return place + 1
+	return text.length()
 
 
 static func _words_of(text: String) -> PackedStringArray:

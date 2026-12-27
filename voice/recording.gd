@@ -1,12 +1,9 @@
 class_name Recording
-## A spoken sentence in a sound file, made lower and measured for the mouth.
+## A spoken sentence in a sound file, measured for the mouth.
 
 const MOMENTS_PER_SECOND := 20.0
-## Slower playback makes a voice lower.
-const LOWER := 0.92
-## Where a WAV file keeps these, when it holds nothing but sound.
+## Where a WAV file keeps its rate and its sound, when it holds nothing else.
 const RATE_PLACE := 24
-const BYTES_PER_SECOND_PLACE := 28
 const HEADER_SIZE := 44
 const BYTES_PER_SAMPLE := 2
 ## The mouth is wide open at this loudness.
@@ -18,18 +15,11 @@ var openings: PackedFloat32Array = []
 
 
 ## Null when there is no usable sound in the file.
-static func lowered(sound_path: String) -> Recording:
+static func from_file(sound_path: String) -> Recording:
 	var sound := FileAccess.get_file_as_bytes(sound_path)
 	if sound.size() <= HEADER_SIZE or sound.slice(0, 4).get_string_from_ascii() != "RIFF":
 		return null
-	var rate := roundi(sound.decode_u32(RATE_PLACE) * LOWER)
-	sound.encode_u32(RATE_PLACE, rate)
-	sound.encode_u32(BYTES_PER_SECOND_PLACE, rate * BYTES_PER_SAMPLE)
-	var file := FileAccess.open(sound_path, FileAccess.WRITE)
-	if file == null:
-		return null
-	file.store_buffer(sound)
-	file.close()
+	var rate := sound.decode_u32(RATE_PLACE)
 	var recording := Recording.new()
 	recording.path = sound_path
 	recording.openings = _openings_of(sound, roundi(rate / MOMENTS_PER_SECOND) * BYTES_PER_SAMPLE)

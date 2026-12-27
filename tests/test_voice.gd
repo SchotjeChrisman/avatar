@@ -59,20 +59,50 @@ func test_what_cannot_be_pronounced_is_left_out() -> void:
 		check(SpeechText.parts_of(text).is_empty(), "nothing to say in '%s'" % text)
 
 
-func test_a_recording_is_lowered_and_opens_the_mouth() -> void:
+func test_a_long_sentence_is_cut_at_a_pause() -> void:
+	var half := "word ".repeat(30).strip_edges()
+	check(SpeechText.parts_of("%s, %s." % [half, half]) == PackedStringArray([half + ",", half + "."]), "after the comma")
+	for text: String in ["word ".repeat(200), "x".repeat(1000)]:
+		var parts := SpeechText.parts_of(text)
+		check("".join(parts).replace(" ", "") == text.replace(" ", ""), "nothing is lost")
+		for part in parts:
+			check(part.length() <= SpeechText.LONGEST_PART, "%d letters" % part.length())
+
+
+## The numbers come from Hugging Face's tokenizers library, which the makers of the voice use.
+func test_letters_become_the_numbers_the_voice_knows() -> void:
+	var letters := Letters.from_file("res://voice/tiger/letters.json")
+	var expected: Dictionary[String, Array] = {
+		"en Good morning, Chris.": [708, 283, 28, 207, 2, 26, 57, 27, 52, 7, 2, 279, 21, 31, 54, 9],
+		"nl Eén update: “geüpload”!": [709, 281, 18, 764, 27, 2, 152, 17, 186, 7, 2, 256, 112, 34, 762, 29, 99, 68, 256, 3],
+		"en It's 5% of a_b [laughter]…": [708, 285, 33, 4, 32, 2, 268, 259, 2, 58, 2, 14, 307, 15, 2, 25, 14, 34, 104, 44, 2, 7],
+		"nl Haal even\nrustig  adem": [709, 284, 14, 56, 2, 18, 200, 2, 31, 163, 22, 20, 2, 68, 225, 9],
+		"en Path /home/x-1.txt (ok)?!": [708, 292, 14, 40, 2, 10, 21, 129, 10, 37, 8, 264, 9, 33, 37, 33, 2, 5, 166, 6, 13, 3],
+		"nl Één ÜBER-Ç": [709, 281, 764, 18, 764, 27, 2, 297, 762, 278, 281, 294, 8, 279, 766, 9],
+		"en Version 1.2.3, isn't it": [708, 298, 173, 107, 2, 264, 9, 265, 9, 266, 7, 2, 54, 27, 4, 33, 2, 60, 9],
+	}
+	for text: String in expected:
+		var language: String = text.left(2)
+		check(letters.numbers_of(text.substr(3), language) == PackedInt32Array(expected[text]), "%s gives %s" % [text, letters.numbers_of(text.substr(3), language)])
+
+	check(letters.numbers_of("a\u00a0b\u2003c", "en") == letters.numbers_of("a b c", "en"), "every kind of space")
+
+
+func test_a_recording_opens_the_mouth() -> void:
 	_write_sound()
-	var recording := Recording.lowered(SOUND)
-	check(FileAccess.get_file_as_bytes(SOUND).decode_u32(Recording.RATE_PLACE) == roundi(RATE * Recording.LOWER), "it plays slower")
+	var recording := Recording.from_file(SOUND)
 	check(recording.opening_at(0.5) == 0.0, "closed in silence")
 	check(recording.opening_at(1.5) == 1.0, "wide open when loud")
 	check(recording.opening_at(10.0) == 0.0, "closed after the end")
 	DirAccess.remove_absolute(SOUND)
-	check(Recording.lowered(SOUND) == null, "no file is no recording")
+	check(Recording.from_file(SOUND) == null, "no file is no recording")
 
 
 func test_a_text_is_never_an_option() -> void:
-	var arguments := VoiceFiles.new().maker_arguments("--output-filename=x", "en", "/tmp/a.wav")
-	check(arguments[-2] == "--" and arguments[-1] == "--output-filename=x", "it comes after the end of the options")
+	var arguments := VoiceFiles.new().maker_arguments("--help", "en", "/tmp/a.wav")
+	check(arguments[2] == "/tmp/a.wav", "the sound file")
+	for index in range(3, arguments.size()):
+		check(arguments[index].is_valid_int(), "only numbers, not %s" % arguments[index])
 
 
 func test_the_mouth_follows_the_voice_and_closes_after_it() -> void:

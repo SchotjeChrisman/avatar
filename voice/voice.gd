@@ -4,14 +4,8 @@ extends Node
 ## plays it, so the voice takes no memory while there is nothing to say.
 
 const FOLDER := "user://speech"
-## The one of the ten voices that sounds like a calm, warm storyteller.
-const SPEAKER := 6
-## Playing it lower makes it slower too, which this makes up for in part.
-const SPEED := 0.96
-## More steps sound better and take longer.
-const STEPS := 8
 ## Then something is wrong, and it is better to stay silent.
-const LONGEST_MAKING_SECONDS := 60.0
+const LONGEST_MAKING_SECONDS := 180.0
 ## Starting to play and playing the last bit take a moment.
 const SECONDS_TO_PLAY_LONGER := 5.0
 
@@ -121,10 +115,10 @@ func _wait_for_maker() -> void:
 		if _seconds_making > LONGEST_MAKING_SECONDS:
 			_give_up("the voice takes too long")
 		return
-	var recording := Recording.lowered(_making_path)
+	var recording := Recording.from_file(_making_path)
 	if recording == null:
-		var errors: FileAccess = _maker["stderr"]
-		_give_up("the voice made no sound, exit code %d: %s" % [OS.get_process_exit_code(_pid_of(_maker)), errors.get_as_text().right(300)])
+		var output: FileAccess = _maker["stdio"]
+		_give_up("the voice made no sound, exit code %d: %s" % [OS.get_process_exit_code(_pid_of(_maker)), output.get_as_text().right(300)])
 		return
 	_maker = {}
 	print_verbose("made a sentence in %.1f s, language %s" % [_seconds_making, _language])
