@@ -33,6 +33,18 @@ func test_a_question_gets_hyprlands_whole_answer() -> void:
 	check(heard_and_reply[1].length() == 50000, "a long answer, got %d" % heard_and_reply[1].length())
 
 
+## The whole desktop stands still between the connection and the question.
+func test_hyprland_never_waits_for_the_question() -> void:
+	DirAccess.remove_absolute(SOCKET_PATH)
+	var server := UDSServer.new()
+	check(server.listen(SOCKET_PATH) == OK, "the stand-in listens")
+	var _request := HyprlandRequest.new("cursorpos", SOCKET_PATH)
+	var connection := server.take_connection()
+	check(connection != null and connection.get_available_bytes() == "cursorpos".length(), "it is there with the connection")
+	server.stop()
+	DirAccess.remove_absolute(SOCKET_PATH)
+
+
 func test_a_missing_hyprland_gives_an_empty_answer() -> void:
 	var request := HyprlandRequest.new("cursorpos", "/tmp/avatar-test-nobody.sock")
 	var give_up_at := Time.get_ticks_msec() + 3000

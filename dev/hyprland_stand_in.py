@@ -27,6 +27,7 @@ class HyprlandStandIn:
         self.seconds_to_answer = 0
         self.heard = set()
         self.orders = []
+        self.seconds_blocked = []
         self.avatar_pid = 0
         folder = Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr" / INSTANCE
         folder.mkdir(parents=True, exist_ok=True)
@@ -34,8 +35,12 @@ class HyprlandStandIn:
 
         class Handler(socketserver.BaseRequestHandler):
             def handle(self):
+                # The real one stops the whole desktop while it waits for this.
+                connected_at = time.monotonic()
+                request = self.request.recv(1024).decode()
+                stand_in.seconds_blocked.append(time.monotonic() - connected_at)
                 time.sleep(stand_in.seconds_to_answer)
-                answer = stand_in.answer(self.request.recv(1024).decode())
+                answer = stand_in.answer(request)
                 try:
                     self.request.sendall(answer.encode())
                 except BrokenPipeError:

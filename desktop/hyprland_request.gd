@@ -19,6 +19,8 @@ var _give_up_at := Time.get_ticks_msec() + LONGEST_WAIT_SECONDS * 1000.0
 func _init(command: String, socket_path := default_socket_path()) -> void:
 	_command = command
 	_is_done = _socket.connect_to_host(socket_path) != OK
+	# Hyprland stops the whole desktop from the connection until the question.
+	_ask()
 
 
 ## Empty when the desktop is not Hyprland.
@@ -36,8 +38,7 @@ func is_done() -> bool:
 	_socket.poll()
 	var status := _socket.get_status()
 	if status == StreamPeerSocket.STATUS_CONNECTED:
-		if not _is_sent:
-			_is_sent = _socket.put_data(_command.to_utf8_buffer()) == OK
+		_ask()
 		_read_available()
 	elif status != StreamPeerSocket.STATUS_CONNECTING:
 		# Hyprland closes the connection after its answer.
@@ -45,6 +46,11 @@ func is_done() -> bool:
 	if Time.get_ticks_msec() > _give_up_at:
 		_finish()
 	return _is_done
+
+
+func _ask() -> void:
+	if not _is_sent and _socket.get_status() == StreamPeerSocket.STATUS_CONNECTED:
+		_is_sent = _socket.put_data(_command.to_utf8_buffer()) == OK
 
 
 func _read_available() -> void:

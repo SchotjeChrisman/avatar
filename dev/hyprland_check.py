@@ -1,5 +1,6 @@
 """Checks what the avatar does on Hyprland, against a stand-in."""
 
+import statistics
 import sys
 import time
 
@@ -33,6 +34,8 @@ def moves():
     return [order[1:] for order in hyprland.orders if order[0] == "move"]
 
 
+# Asked a frame after connecting, this would be 16 ms or more.
+MOST_SECONDS_BLOCKED = 0.005
 HOME, EDGE = (100, 0), (0, 0)
 GONE, ARRIVED = "at most 10 frames a second", "sat down in its place"
 avatar.report(avatar.arrives(), "it arrives")
@@ -116,5 +119,7 @@ avatar = LiveAvatar(sys.argv[1], environment=hyprland.environment)
 hyprland.avatar_pid = avatar.process.pid
 avatar.report(avatar.is_hidden("started-under-fullscreen"), "started under a fullscreen app, it stays away")
 avatar.report(not any(avatar.catches_click(*place) for place in [(344, 520), (130, 40), (580, 700)]), "and catches no clicks")
+seconds_blocked = statistics.quantiles(hyprland.seconds_blocked, n=10)[-1]
+avatar.report(seconds_blocked < MOST_SECONDS_BLOCKED, f"it does not make the desktop wait for its questions ({seconds_blocked * 1000:.1f} ms)")
 hyprland.stop()
 avatar.finish()
